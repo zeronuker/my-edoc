@@ -20,6 +20,10 @@ export default defineConfig({
       '@brand/Changelog': resolve(__dirname, 'brand-kit/component/Changelog.jsx'),
       '@brand/SettingsIcon': resolve(__dirname, 'brand-kit/component/SettingsIcon.jsx'),
       '@brand/SettingsWindow': resolve(__dirname, 'brand-kit/component/SettingsWindow.jsx'),
+      '@brand/AccentSwatches': resolve(__dirname, 'brand-kit/component/AccentSwatches.jsx'),
+      '@brand/FontPicker': resolve(__dirname, 'brand-kit/component/FontPicker.jsx'),
+      '@brand/DrawnLoader': resolve(__dirname, 'brand-kit/component/DrawnLoader.jsx'),
+      '@brand/motion': resolve(__dirname, 'brand-kit/component/motion.js'),
     },
   },
   plugins: [
@@ -27,6 +31,7 @@ export default defineConfig({
     viteStaticCopy({
       targets: [
         { src: 'brand-kit/static/css/brand.css', dest: 'brand' },
+        { src: 'brand-kit/static/css/motion.css', dest: 'brand' },
         { src: 'brand-kit/static/logo/logo-mark.svg', dest: 'brand' },
         { src: 'brand-kit/static/logo/logo-mark-light.svg', dest: 'brand' },
       ],
