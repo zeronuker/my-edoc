@@ -96,7 +96,7 @@ body:has(.modal-backdrop, .move-picker) {
   border: 1px solid var(--cb-line-2);
   border-radius: var(--cb-radius-sm);
   color: var(--cb-ink);
-  font-size: 16px;
+  font-size: calc(16px * var(--ed-fs, 1));
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -460,7 +460,7 @@ body:has(.modal-backdrop, .move-picker) {
   border-bottom: 1px solid var(--cb-line);
   color: var(--cb-ink-2);
   font-family: var(--cb-font-mono);
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
 }
 
 .toolbar select,
@@ -551,7 +551,7 @@ body:has(.modal-backdrop, .move-picker) {
   color: inherit;
   font-family: inherit;
   font-weight: 600;
-  font-size: 13px;
+  font-size: calc(13px * var(--ed-fs, 1));
   text-align: center;
   padding: 0;
   -moz-appearance: textfield;
@@ -609,7 +609,7 @@ body:has(.modal-backdrop, .move-picker) {
   border-radius: var(--cb-radius-sm);
   color: var(--cb-ink);
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--ed-fs, 1));
   cursor: pointer;
 }
 
@@ -986,7 +986,7 @@ body:has(.modal-backdrop, .move-picker) {
   border: none;
   color: var(--cb-ink-2);
   font-family: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   text-align: left;
   padding: 7px 8px;
   border-radius: var(--cb-radius-sm);
@@ -1022,7 +1022,7 @@ body:has(.modal-backdrop, .move-picker) {
 .reading-theme-sliders label {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   color: var(--cb-ink-2);
   margin: 8px 0 4px;
 }
@@ -1266,7 +1266,7 @@ body:has(.modal-backdrop, .move-picker) {
   border-left: 1px solid var(--cb-line);
   color: var(--cb-ink-2);
   font-family: var(--cb-font-mono);
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   transform: translateX(100%);
   visibility: hidden;
   transition: transform var(--ed-dur, 200ms) ease, visibility 0s linear var(--ed-dur, 200ms);
@@ -1340,7 +1340,7 @@ body:has(.modal-backdrop, .move-picker) {
 
 .td-label {
   margin: 0 0 4px;
-  font-size: 11px;
+  font-size: calc(11px * var(--ed-fs, 1));
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--cb-ink-dim);
@@ -1496,7 +1496,7 @@ body:has(.modal-backdrop, .move-picker) {
   color: var(--cb-mint);
   font-family: inherit;
   font-weight: 700;
-  font-size: 14px;
+  font-size: calc(14px * var(--ed-fs, 1));
   text-align: right;
   padding: 0;
   -moz-appearance: textfield;
@@ -1507,7 +1507,7 @@ body:has(.modal-backdrop, .move-picker) {
 }
 
 .page-pill-total {
-  font-size: 13px;
+  font-size: calc(13px * var(--ed-fs, 1));
   font-weight: 500;
   color: var(--cb-ink-dim);
 }
@@ -1526,7 +1526,7 @@ body:has(.modal-backdrop, .move-picker) {
 .empty-illustration-headline {
   font-family: var(--cb-font-display);
   font-weight: 700;
-  font-size: 18px;
+  font-size: calc(18px * var(--ed-fs, 1));
   background: var(--cb-grad);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1536,7 +1536,7 @@ body:has(.modal-backdrop, .move-picker) {
 
 .empty-illustration-subtext {
   font-family: var(--cb-font-mono);
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
 }
 
@@ -1570,7 +1570,7 @@ body:has(.modal-backdrop, .move-picker) {
   border-radius: var(--cb-radius-sm);
   color: var(--cb-ink-2);
   font-family: var(--cb-font-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--ed-fs, 1));
   cursor: pointer;
 }
 
@@ -1613,7 +1613,7 @@ body:has(.modal-backdrop, .move-picker) {
 
 .folders-empty-hint {
   margin: 4px 2px;
-  font-size: 13px;
+  font-size: calc(13px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
 }
 
@@ -1686,7 +1686,7 @@ body:has(.modal-backdrop, .move-picker) {
 
 .tree-view,
 .outline-view {
-  font-size: 13px;
+  font-size: calc(13px * var(--ed-fs, 1));
   font-family: var(--cb-font-body);
 }
 
@@ -1707,7 +1707,7 @@ body:has(.modal-backdrop, .move-picker) {
 
 .recent-title {
   font-family: var(--cb-font-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--ed-fs, 1));
   letter-spacing: 0.06em;
   color: var(--cb-ink-dim);
 }
@@ -1729,7 +1729,7 @@ body:has(.modal-backdrop, .move-picker) {
   border: 1px solid var(--cb-line-2);
   border-radius: var(--cb-radius-sm);
   font: inherit;
-  font-size: 11px;
+  font-size: calc(11px * var(--ed-fs, 1));
   color: var(--cb-ink-2);
   cursor: pointer;
 }
@@ -1744,7 +1744,7 @@ body:has(.modal-backdrop, .move-picker) {
   border: none;
   padding: 4px 6px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
   cursor: pointer;
 }
@@ -1782,7 +1782,7 @@ body:has(.modal-backdrop, .move-picker) {
 
 .thumb-page-num {
   font-family: var(--cb-font-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
 }
 
@@ -1811,7 +1811,7 @@ body:has(.modal-backdrop, .move-picker) {
   flex-shrink: 0;
   width: 14px;
   height: 18px;
-  font-size: 10px;
+  font-size: calc(10px * var(--ed-fs, 1));
   text-align: center;
   color: var(--cb-ink-dim);
   background: none;
@@ -1898,7 +1898,7 @@ body:has(.modal-backdrop, .move-picker) {
   z-index: 3; /* over the panes' page pills */
   overflow: auto;
   padding: 12px 16px;
-  font-size: 13px;
+  font-size: calc(13px * var(--ed-fs, 1));
   background: var(--cb-surface-2);
 }
 
@@ -1975,7 +1975,7 @@ body:has(.modal-backdrop, .move-picker) {
 .tree-chevron {
   flex-shrink: 0;
   width: 10px;
-  font-size: 10px;
+  font-size: calc(10px * var(--ed-fs, 1));
   text-align: center;
   color: var(--cb-ink-dim);
   margin-top: 2px;
@@ -2079,7 +2079,7 @@ body:has(.modal-backdrop, .move-picker) {
 .tree-new-chip {
   flex-shrink: 0;
   font-family: var(--cb-font-mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--ed-fs, 1));
   letter-spacing: 0.06em;
   line-height: 1;
   padding: 2px 5px;
@@ -2132,7 +2132,7 @@ body:has(.modal-backdrop, .move-picker) {
   gap: 4px;
   padding: 0 8px;
   font-family: var(--cb-font-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--ed-fs, 1));
   color: var(--cb-ink-2);
   background: var(--cb-surface-2);
   border: 1px solid var(--cb-line-2);
@@ -2169,7 +2169,7 @@ body:has(.modal-backdrop, .move-picker) {
   gap: 12px;
   padding: 2px 2px 2px 8px;
   font-family: var(--cb-font-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--ed-fs, 1));
   color: var(--cb-ink-2);
 }
 
@@ -2236,7 +2236,7 @@ body:has(.modal-backdrop, .move-picker) {
   gap: 2px 4px;
   padding: 8px 12px;
   font-family: var(--cb-font-mono);
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
 }
 
@@ -2303,7 +2303,7 @@ body:has(.modal-backdrop, .move-picker) {
 
 .move-picker-hint {
   flex: 1;
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
 }
 
@@ -2319,13 +2319,13 @@ body:has(.modal-backdrop, .move-picker) {
   padding: 8px;
   border: 1px solid var(--cb-line-2);
   border-radius: var(--cb-radius-sm);
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   line-height: 1.5;
 }
 
 .clash-facts-label {
   font-family: var(--cb-font-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
 }
 
@@ -2339,7 +2339,7 @@ body:has(.modal-backdrop, .move-picker) {
   align-items: center;
   gap: 8px;
   margin-top: 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
 }
 
 .clash-actions {
@@ -2546,7 +2546,7 @@ body:has(.modal-backdrop, .move-picker) {
   border: none;
   color: var(--cb-ink-2);
   font-family: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--ed-fs, 1));
   text-align: left;
   padding: 7px 8px;
   border-radius: var(--cb-radius-sm);
@@ -2567,7 +2567,7 @@ body:has(.modal-backdrop, .move-picker) {
 
 .tree-show-more {
   color: var(--cb-ink-dim);
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
 }
 
 .tree-show-more:hover {
@@ -2576,7 +2576,7 @@ body:has(.modal-backdrop, .move-picker) {
 
 .storage-usage {
   font-family: var(--cb-font-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
 }
 
@@ -2640,7 +2640,7 @@ html[data-kb] .modal-dialog .cf-l4 {
 .update-dialog-title {
   font-family: var(--cb-font-display);
   font-weight: 700;
-  font-size: 16px;
+  font-size: calc(16px * var(--ed-fs, 1));
   line-height: 1.15;
   letter-spacing: 0.06em;
   color: var(--cb-ink);
@@ -2649,13 +2649,13 @@ html[data-kb] .modal-dialog .cf-l4 {
 
 .update-dialog-subtitle {
   font-family: var(--cb-font-mono);
-  font-size: 9px;
+  font-size: calc(9px * var(--ed-fs, 1));
   letter-spacing: 0.12em;
   color: var(--cb-ink-dim);
 }
 
 .update-dialog-body {
-  font-size: 13px;
+  font-size: calc(13px * var(--ed-fs, 1));
   color: var(--cb-ink-2);
   line-height: 1.6;
   margin-bottom: 20px;
@@ -2673,6 +2673,12 @@ html[data-kb] .modal-dialog .cf-l4 {
 
 .update-dialog-now {
   flex: 2;
+}
+
+/* Settings → Text size also reaches the brand buttons (their 11px is in brand.css);
+   :where keeps this weaker than the brand's own special cases */
+:where(.app) .cb-btn {
+  font-size: calc(11px * var(--ed-fs, 1));
 }
 
 /* A dialog whose main button deletes something: red frame and icon */
@@ -2694,7 +2700,7 @@ html[data-kb] .modal-dialog .cf-l4 {
 
 .add-files-label {
   margin-bottom: 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
 }
 
@@ -2743,7 +2749,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   flex-shrink: 0;
   margin-left: 6px;
   font-family: var(--cb-font-mono);
-  font-size: 10px;
+  font-size: calc(10px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
 }
 
@@ -2755,7 +2761,7 @@ html[data-kb] .modal-dialog .cf-l4 {
 
 .add-files-path {
   margin-bottom: 12px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
   overflow-wrap: anywhere;
 }
@@ -2779,7 +2785,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   justify-content: space-between;
   gap: 10px;
   padding: 7px 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   color: var(--cb-ink-2);
   border-bottom: 1px solid var(--cb-line);
 }
@@ -2808,7 +2814,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   border: none;
   padding: 4px 8px;
   font-family: inherit;
-  font-size: 11px;
+  font-size: calc(11px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
   cursor: pointer;
 }
@@ -2824,7 +2830,7 @@ html[data-kb] .modal-dialog .cf-l4 {
 
 .add-files-warning {
   margin: -6px 0 16px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   line-height: 1.5;
   color: var(--cb-ink-dim);
 }
@@ -2834,7 +2840,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   padding-left: 18px;
   max-height: 140px;
   overflow-y: auto;
-  font-size: 13px;
+  font-size: calc(13px * var(--ed-fs, 1));
   color: var(--cb-ink-2);
   line-height: 1.7;
 }
@@ -2859,7 +2865,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   background: var(--cb-surface-1);
   border-bottom: 1px solid var(--cb-line);
   font-family: var(--cb-font-mono);
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
 }
 
 /* Split view toggle: pinned at the far left of the tab row. */
@@ -3036,7 +3042,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   background: var(--cb-surface-1);
   border-bottom: 1px solid var(--cb-line);
   font-family: var(--cb-font-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
 }
 
@@ -3188,7 +3194,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   margin: 0 0 18px;
   max-height: min(380px, calc(100vh - 220px));
   overflow-y: auto;
-  font-size: 13px;
+  font-size: calc(13px * var(--ed-fs, 1));
 }
 
 .docinfo-row {
@@ -3250,7 +3256,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   display: flex;
   justify-content: space-between;
   font-family: var(--cb-font-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--ed-fs, 1));
   color: var(--cb-ink-2);
   margin-bottom: 6px;
 }
@@ -3282,7 +3288,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   align-items: center;
   gap: 8px;
   padding: 5px 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
   border-bottom: 1px solid var(--cb-line);
 }
@@ -3577,7 +3583,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   margin: 4px 0 12px;
   text-align: center;
   font-family: var(--cb-font-mono);
-  font-size: 34px;
+  font-size: calc(34px * var(--ed-fs, 1));
   letter-spacing: 0.3em;
   padding-left: 0.3em;
   color: var(--cb-mint);
@@ -3599,7 +3605,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   box-sizing: border-box;
   text-align: center;
   font-family: var(--cb-font-mono);
-  font-size: 22px;
+  font-size: calc(22px * var(--ed-fs, 1));
   letter-spacing: 0.25em;
   text-transform: uppercase;
   color: var(--cb-ink);
@@ -3698,7 +3704,7 @@ html[data-kb] .modal-dialog .cf-l4 {
 .link-confirm-url {
   overflow-wrap: anywhere;
   font-family: var(--cb-font-mono);
-  font-size: 12px;
+  font-size: calc(12px * var(--ed-fs, 1));
 }
 
 /* Tooltip.jsx: the one hover / keyboard-focus tip, drawn from `data-tip`. Above
@@ -3714,7 +3720,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   border-radius: var(--cb-radius-sm);
   color: var(--cb-ink);
   font-family: var(--cb-font-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--ed-fs, 1));
   line-height: 1.4;
   overflow-wrap: anywhere;
   pointer-events: none;
@@ -3821,7 +3827,7 @@ html[data-kb] .modal-dialog .cf-l4 {
    went in, an amber one (and the list) for what couldn't be read. */
 .result-line {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--ed-fs, 1));
   line-height: 1.5;
 }
 
@@ -3874,7 +3880,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   border-top: 2px solid var(--cb-mint);
   background: var(--cb-surface-1);
   font-family: var(--cb-font-mono);
-  font-size: 11px;
+  font-size: calc(11px * var(--ed-fs, 1));
 }
 .mb-sel { display: flex; align-items: center; gap: 6px; }
 .mb-pill {
@@ -3914,7 +3920,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   min-width: 58px; padding: 6px 10px;
   border: none; border-radius: var(--cb-radius-sm);
   background: none; color: var(--cb-ink-2);
-  font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap;
+  font: inherit; font-size: calc(11px * var(--ed-fs, 1)); cursor: pointer; white-space: nowrap;
 }
 .mb-btn:hover:not(:disabled) { background: var(--cb-surface-2); color: var(--cb-ink); }
 .mb-btn.on { background: color-mix(in srgb, var(--cb-mint) 14%, transparent); color: var(--cb-mint); }

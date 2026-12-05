@@ -4,6 +4,7 @@ import Changelog, { currentVersion } from "@brand/Changelog";
 import SettingsWindow, { SettingsSection, SettingsRow, Seg, Switch, Reveal } from "@brand/SettingsWindow";
 import AccentSwatches from "@brand/AccentSwatches";
 import FontPicker from "@brand/FontPicker";
+import SizeSlider from "@brand/SizeSlider";
 import { ANIM_SPEED_MS } from "./useTransitionAnim.js";
 
 // Single source of truth: the app's displayed version is always the newest
@@ -61,6 +62,9 @@ export default function Settings({ settings, onChange, onClose, update, isMobile
             <SettingsRow label="Font" wide>
               <FontPicker value={settings.fontType || "jetbrains"} onChange={(id) => onChange({ fontType: id })} />
             </SettingsRow>
+            <SettingsRow label="Text size" wide>
+              <SizeSlider value={settings.textSize || 1} onChange={(v) => onChange({ textSize: v })} />
+            </SettingsRow>
           </SettingsSection>
 
           <SettingsSection title="Animation">
@@ -68,7 +72,7 @@ export default function Settings({ settings, onChange, onClose, update, isMobile
               <Switch label="Animations" on={animOn} onChange={(v) => onChange({ animEnabled: v })} />
             </SettingsRow>
             <Reveal open={animOn}>
-              <SettingsRow label="Style">
+              <SettingsRow label="Style" wide>
                 <Seg
                   label="Animation style"
                   options={[

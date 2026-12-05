@@ -137,6 +137,7 @@ const DEFAULT_SETTINGS = {
   theme: "system",
   accent: "gradient", // see AccentSwatches (brand kit), used in Settings.jsx
   fontType: "jetbrains", // the UI font, see FontPicker (brand kit)
+  textSize: 1, // text size of the app around the document (0.85-1.3), sets --ed-fs
   resumePosition: true,
   keepAwake: false,
   readingTheme: "off",
@@ -453,6 +454,10 @@ function App() {
   useEffect(() => {
     document.documentElement.style.setProperty("--cb-font-mono", fontCss(settings.fontType));
   }, [settings.fontType]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--ed-fs", String(settings.textSize || 1));
+  }, [settings.textSize]);
 
   useEffect(() => {
     if (!settings.accent || settings.accent === "gradient") delete document.documentElement.dataset.accent;

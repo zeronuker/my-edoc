@@ -315,7 +315,7 @@ html[data-reduce-motion="true"] :is(.empty-illustration-icon, .pdfViewer .page.l
   display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap;
   width: 34px; height: 34px; padding: 0 9px; border-radius: 17px;
   background: #000; color: #fff; border: 1px solid var(--cb-line-2);
-  font-family: var(--cb-font-mono); font-size: 12px;
+  font-family: var(--cb-font-mono); font-size: calc(12px * var(--ed-fs, 1));
   transition: width calc(var(--oxy-d) * 3.2) var(--oxy-spring), box-shadow calc(var(--oxy-d) * 2) var(--oxy-ease);
 }
 .live-alert-dot { flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--cb-mint); }

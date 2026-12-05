@@ -312,6 +312,7 @@ export const CHANGELOG = [
       'IMP: Buttons are raised keys that sink when pressed, the same as in eLogbook and the superapp.',
       'NEW: Font choice in Settings: JetBrains Mono (default), IBM Plex Mono, Roboto Mono, Space Mono or Courier New.',
       'NEW: Cascade animation style: list rows come in one after another.',
+      'NEW: Text size slider in Settings for the menus, lists and buttons; the document itself is unchanged.',
       'IMP: Opening a PDF shows a drawn document being read; copying shows a file flying between folders.',
       'IMP: The same shadows, motion speeds and closing animations as the other ClaudeBorne apps.',
       'IMP: Remove and Discard dialogs are red.',

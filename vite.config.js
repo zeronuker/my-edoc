@@ -23,6 +23,7 @@ export default defineConfig({
       '@brand/AccentSwatches': resolve(__dirname, 'brand-kit/component/AccentSwatches.jsx'),
       '@brand/FontPicker': resolve(__dirname, 'brand-kit/component/FontPicker.jsx'),
       '@brand/DrawnLoader': resolve(__dirname, 'brand-kit/component/DrawnLoader.jsx'),
+      '@brand/SizeSlider': resolve(__dirname, 'brand-kit/component/SizeSlider.jsx'),
       '@brand/motion': resolve(__dirname, 'brand-kit/component/motion.js'),
     },
   },
