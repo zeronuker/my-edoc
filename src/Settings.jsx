@@ -2,6 +2,8 @@ import { useState } from "react";
 import { CHANGELOG } from "./changelog";
 import Changelog, { currentVersion } from "@brand/Changelog";
 import SettingsWindow, { SettingsSection, SettingsRow, Seg, Switch, Reveal } from "@brand/SettingsWindow";
+import AccentSwatches from "@brand/AccentSwatches";
+import FontPicker from "@brand/FontPicker";
 import { ANIM_SPEED_MS } from "./useTransitionAnim.js";
 
 // Single source of truth: the app's displayed version is always the newest
@@ -11,15 +13,8 @@ const APP_VERSION = currentVersion(CHANGELOG);
 
 // The standard ClaudeBorne Settings window (brand-kit SettingsWindow): tabs on
 // the left, the chosen tab's settings on the right; full screen on a phone.
-// The same five accents (ids and colours) as eLogbook and the superapp; the
-// colours themselves live in App.css under :root[data-accent].
-const ACCENTS = [
-  { id: "gradient", label: "ClaudeBorne", color: "#3FE0C5", fill: "linear-gradient(135deg, #3FE0C5, #3B8DFF, #5B6BFF)" },
-  { id: "emerald", label: "Emerald", color: "#10d983" },
-  { id: "gold", label: "Gold", color: "#eab308" },
-  { id: "rose", label: "Rose", color: "#f43f5e" },
-  { id: "violet", label: "Violet", color: "#a855f7" },
-];
+// Accent and font use the brand kit's shared pickers (the same choices in eLogbook
+// and the superapp); the accent colours themselves live in App.css under :root[data-accent].
 
 const TABS = [
   { id: "general", label: "General", hint: "theme · motion · reading", icon: "general" },
@@ -61,22 +56,10 @@ export default function Settings({ settings, onChange, onClose, update, isMobile
               />
             </SettingsRow>
             <SettingsRow label="Accent" full>
-              <div className="ed-accent-row" role="group" aria-label="Accent colour">
-                {ACCENTS.map((a) => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    className="ed-accent"
-                    style={{ "--swatch": a.color }}
-                    aria-label={a.label}
-                    aria-pressed={(settings.accent || "gradient") === a.id}
-                    data-tip={a.label}
-                    onClick={() => onChange({ accent: a.id })}
-                  >
-                    <span style={{ background: a.fill || a.color }} />
-                  </button>
-                ))}
-              </div>
+              <AccentSwatches value={settings.accent || "gradient"} onChange={(id) => onChange({ accent: id })} />
+            </SettingsRow>
+            <SettingsRow label="Font" wide>
+              <FontPicker value={settings.fontType || "jetbrains"} onChange={(id) => onChange({ fontType: id })} />
             </SettingsRow>
           </SettingsSection>
 
@@ -91,8 +74,9 @@ export default function Settings({ settings, onChange, onClose, update, isMobile
                   options={[
                     { value: "slide", label: "Slide" },
                     { value: "rise", label: "Fade rise" },
+                    { value: "cascade", label: "Cascade" },
                   ]}
-                  value={settings.animStyle === "rise" ? "rise" : "slide"}
+                  value={["rise", "cascade"].includes(settings.animStyle) ? settings.animStyle : "slide"}
                   onChange={(v) => onChange({ animStyle: v })}
                 />
               </SettingsRow>

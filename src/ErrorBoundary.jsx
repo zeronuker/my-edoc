@@ -10,8 +10,9 @@ const BOX = {
   gap: "12px",
   padding: "24px",
   textAlign: "center",
-  color: "var(--cb-text, #e8eefc)",
+  color: "var(--cb-ink, #e8eefc)",
   background: "var(--cb-surface-1, #0a1020)",
+  animation: "cb-fade-in var(--cb-dur, 260ms) var(--cb-ease) both",
 };
 
 export default class ErrorBoundary extends Component {

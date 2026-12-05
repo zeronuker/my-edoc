@@ -1,6 +1,6 @@
 import ChamferFrame from "@brand/ChamferFrame";
 // A small "pick one" dialog, same shell as the other modals. `actions` is
-// [{ label, value, primary? }]; Cancel is always offered and resolves
+// [{ label, value, primary?, danger? }]; Cancel is always offered and resolves
 // undefined. Used where the app has to ask something before it goes on —
 // updating a folder that's already there, what to do with saved annotations —
 // via App.jsx's askChoice, which turns it into a promise.
@@ -34,7 +34,7 @@ export default function ChoiceModal({ spec, onChoose, onClose, closing }) {
           {actions.map((a) => (
             <button
               key={a.value}
-              className={`cb-btn${a.primary ? " update-dialog-now" : ""}`}
+              className={`cb-btn${a.primary ? " update-dialog-now" : ""}${a.danger ? " cb-btn--danger" : ""}`}
               onClick={() => onChoose(a.value)}
             >
               {a.label}

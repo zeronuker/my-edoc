@@ -15,19 +15,6 @@ html,
    keyboard focus ring all use brand tokens (and follow the light / dark theme
    through them). Sits above the component rules on purpose, so any of those
    that set their own `outline` still win. */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--cb-ink-dim) 55%, transparent) transparent;
-}
-
-@supports not (scrollbar-color: auto) {
-  *::-webkit-scrollbar { width: 8px; height: 8px; }
-  *::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--cb-ink-dim) 55%, transparent);
-    border-radius: 4px;
-  }
-}
-
 ::selection {
   background: color-mix(in srgb, var(--cb-mint) 35%, transparent);
   color: inherit;
@@ -988,7 +975,7 @@ body:has(.modal-backdrop, .move-picker) {
   border: 1px solid var(--cb-line-2);
   border-radius: var(--cb-radius-sm);
   padding: 4px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--cb-sh2);
 }
 
 .dropdown-menu button {
@@ -1206,12 +1193,6 @@ body:has(.modal-backdrop, .move-picker) {
   background: var(--cb-surface-2);
   color: var(--cb-ink-dim);
   font-family: var(--cb-font-mono);
-}
-
-.viewer-loading {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 /* Prev/next + page counter, floating over the viewer instead of living in
@@ -1572,21 +1553,6 @@ body:has(.modal-backdrop, .move-picker) {
   min-width: 120px;
 }
 
-.spinner {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid var(--cb-line-2);
-  border-top-color: var(--cb-ink-dim);
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .sidebar-tabs {
   display: flex;
   gap: 4px;
@@ -1684,7 +1650,7 @@ body:has(.modal-backdrop, .move-picker) {
   width: 44px;
   height: 44px;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--cb-radius-sm);
   background: var(--cb-mint);
   color: #fff;
   display: flex;
@@ -1706,11 +1672,6 @@ body:has(.modal-backdrop, .move-picker) {
 .add-folder-fab:disabled {
   cursor: default;
   filter: brightness(0.92);
-}
-
-.add-folder-fab .spinner {
-  border-color: rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
 }
 
 /* Same "scroll only the content, not the tab bar above it" treatment as
@@ -2620,20 +2581,20 @@ body:has(.modal-backdrop, .move-picker) {
 }
 
 .tree-file.selected {
-  background: rgba(216, 90, 48, 0.14);
-  border-left: 3px solid #D85A30;
+  background: color-mix(in srgb, var(--cb-mint) 14%, transparent);
+  border-left: 3px solid var(--cb-mint);
   padding-left: 0;
-  color: #F0997B;
+  color: var(--cb-mint);
 }
 
 .tree-file.selected .tree-icon {
-  color: #F0997B;
+  color: var(--cb-mint);
 }
 
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: var(--cb-scrim);
   backdrop-filter: blur(3px);
   z-index: 9998;
   animation: ed-fade var(--ed-dur, 180ms) ease both;
@@ -2677,11 +2638,13 @@ html[data-kb] .modal-dialog .cf-l4 {
 }
 
 .update-dialog-title {
-  font-family: var(--cb-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  color: var(--cb-mint);
-  margin-bottom: 2px;
+  font-family: var(--cb-font-display);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  color: var(--cb-ink);
+  margin-bottom: 3px;
 }
 
 .update-dialog-subtitle {
@@ -2710,6 +2673,14 @@ html[data-kb] .modal-dialog .cf-l4 {
 
 .update-dialog-now {
   flex: 2;
+}
+
+/* A dialog whose main button deletes something: red frame and icon */
+.modal-dialog:has(.update-dialog-actions .cb-btn--danger) {
+  --cf-line: var(--cb-danger);
+}
+.modal-dialog:has(.update-dialog-actions .cb-btn--danger) .update-dialog-icon {
+  color: var(--cb-danger);
 }
 
 .mode-picker-dialog {
@@ -3022,11 +2993,11 @@ html[data-kb] .modal-dialog .cf-l4 {
 @keyframes ed-tab-out { from { opacity: 1; max-width: var(--w, 220px); } to { opacity: 0; max-width: 0; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .doc-tab { animation: ed-row-in var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) backwards; }
+  .doc-tab { animation: ed-row-in var(--ed-dur, 180ms) var(--cb-ease) backwards; }
   .doc-tab.is-leaving {
     overflow: hidden;
     pointer-events: none;
-    animation: ed-tab-out var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) forwards;
+    animation: ed-tab-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards;
   }
 }
 
@@ -3250,12 +3221,29 @@ html[data-kb] .modal-dialog .cf-l4 {
   border-radius: 50%;
   border: 2px solid var(--cb-line-2);
   border-top-color: var(--cb-mint);
-  animation: spin 0.8s linear infinite;
+  animation: cb-spin 0.8s linear infinite;
 }
 
 .copy-progress-icon.done {
   animation: none;
   border-color: var(--cb-mint);
+}
+
+/* The drawn copy loader (brand kit DrawnLoader), without its own panel inside the dialog */
+.copy-progress-art {
+  width: 100%;
+  padding: 0 0 14px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.copy-progress-art::after {
+  display: none;
+}
+@media (max-height: 500px) {
+  .copy-progress-art {
+    display: none;
+  }
 }
 
 .copy-progress-line {
@@ -3278,7 +3266,7 @@ html[data-kb] .modal-dialog .cf-l4 {
 .copy-progress-bar-fill {
   height: 100%;
   background: var(--cb-mint);
-  transition: width 0.25s ease;
+  transition: width var(--ed-dur, 260ms) var(--cb-ease);
 }
 
 .copy-file-list {
@@ -3348,8 +3336,8 @@ html[data-kb] .modal-dialog .cf-l4 {
     --cf-pad: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .modal-dialog.move-picker { animation: ed-sheet-up var(--ed-dur, 260ms) cubic-bezier(.4,0,.6,1) backwards; }
-    .modal-dialog.move-picker.is-closing { animation: ed-sheet-down var(--ed-dur, 260ms) cubic-bezier(.4,0,.2,1) forwards; }
+    .modal-dialog.move-picker { animation: ed-sheet-up calc(var(--ed-dur, 260ms) * 1.15) var(--cb-ease) backwards; }
+    .modal-dialog.move-picker.is-closing { animation: ed-sheet-down var(--ed-dur, 260ms) var(--cb-ease-in) forwards; }
   }
 }
 
@@ -3399,16 +3387,24 @@ html[data-kb] .modal-dialog .cf-l4 {
 @keyframes ed-search-out  { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-6px); } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .search-wrap.open .search-bar { animation: ed-search-open var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) backwards; }
+  .search-wrap.open .search-bar { animation: ed-search-open var(--ed-dur, 180ms) var(--cb-ease) backwards; }
   .search-bar > button,
-  .search-bar > .match-count { animation: ed-search-in var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) backwards; }
-  .dropdown-menu { animation: ed-drop var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) both; }
-  .dropdown-menu.is-closing { animation: ed-drop-out var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) forwards; pointer-events: none; }
-  .search-wrap.open.closing .search-bar { animation: ed-search-shut var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) forwards; }
+  .search-bar > .match-count { animation: ed-search-in var(--ed-dur, 180ms) var(--cb-ease) backwards; }
+  .dropdown-menu { animation: ed-drop var(--ed-dur, 180ms) var(--cb-ease) both; }
+  .dropdown-menu.is-closing { animation: ed-drop-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
+  .search-wrap.open.closing .search-bar { animation: ed-search-shut var(--ed-dur, 180ms) var(--cb-ease-in) forwards; }
   .search-bar > button.is-closing,
-  .search-bar > .match-count.is-closing { animation: ed-search-out var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) forwards; pointer-events: none; }
-  .ed-anim-slide { animation: ed-slide var(--ed-dur, 260ms) cubic-bezier(.4,0,.6,1) both; }
-  .ed-anim-rise  { animation: ed-rise var(--ed-dur, 260ms) cubic-bezier(.4,0,.6,1) both; }
+  .search-bar > .match-count.is-closing { animation: ed-search-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
+  .ed-anim-slide { animation: ed-slide var(--ed-dur, 260ms) var(--cb-ease) both; }
+  .ed-anim-rise  { animation: ed-rise var(--ed-dur, 260ms) var(--cb-ease) both; }
+  .ed-anim-cascade :is(.tree-file, .tree-folder-label, .recent-header, .outline-row, .thumb, .move-picker-row) {
+    animation: cb-rise var(--ed-dur, 260ms) var(--cb-ease) both;
+    animation-delay: calc(min(var(--i, 0), 24) * 45ms);
+  }
+  .search-result-file {
+    animation: cb-rise var(--ed-dur, 260ms) var(--cb-ease) both;
+    animation-delay: calc(min(var(--i, 0), 24) * 45ms);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .modal-dialog, .modal-backdrop, .modal-dialog.is-closing, .modal-backdrop.is-closing { animation: none; }
@@ -3458,16 +3454,16 @@ html[data-kb] .modal-dialog .cf-l4 {
 
 @media (prefers-reduced-motion: no-preference) {
   .add-folder-fab svg,
-  .add-dest-chevron svg { transition: transform var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1); }
+  .add-dest-chevron svg { transition: transform var(--ed-dur, 180ms) var(--cb-ease); }
   .add-dest-check { animation: ed-fade var(--ed-dur, 180ms) ease backwards; }
-  .add-fab-menu { animation: ed-pop-up var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) both; }
-  .add-fab-menu.is-closing { animation: ed-pop-up-out var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) forwards; pointer-events: none; }
+  .add-fab-menu { animation: ed-pop-up var(--ed-dur, 180ms) var(--cb-ease) both; }
+  .add-fab-menu.is-closing { animation: ed-pop-up-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
   .add-fab-menu .tree-kebab-item {
     animation: ed-fade var(--ed-dur, 180ms) ease backwards;
     animation-delay: calc(var(--i, 0) * var(--ed-dur, 180ms) * 0.25);
   }
   .add-files-row {
-    animation: ed-row-in var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) backwards;
+    animation: ed-row-in var(--ed-dur, 180ms) var(--cb-ease) backwards;
     animation-delay: calc(var(--i, 0) * var(--ed-dur, 180ms) * 0.15);
   }
   .add-files-choice,
@@ -3495,17 +3491,22 @@ html[data-kb] .modal-dialog .cf-l4 {
 @keyframes ed-pill-in { from { opacity: 0; transform: translateX(-50%) translateY(8px); } to { opacity: 1; transform: translateX(-50%); } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .viewer-empty.is-closing { animation: ed-fade-out var(--ed-dur, 180ms) ease forwards; pointer-events: none; }
-  .page-pill { animation: ed-pill-in var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) backwards; }
+  .viewer-empty.is-closing { animation: ed-fade-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
+  .page-pill { animation: ed-pill-in var(--ed-dur, 180ms) var(--cb-ease) backwards; }
   .error-banner,
   .empty-illustration,
-  .reopen-banner { animation: ed-fade var(--ed-dur, 180ms) ease backwards; }
+  .reopen-banner { animation: ed-fade var(--ed-dur, 180ms) var(--cb-ease) backwards; }
   .error-banner.is-closing,
-  .back-to-results-banner.is-closing { animation: ed-fade-out var(--ed-dur, 180ms) ease forwards; pointer-events: none; }
-  .back-to-results-banner { animation: ed-fade var(--ed-dur, 180ms) ease backwards; }
+  .back-to-results-banner.is-closing { animation: ed-fade-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
+  .back-to-results-banner { animation: ed-fade var(--ed-dur, 180ms) var(--cb-ease) backwards; }
   /* Resting opacity is 0.3 (1 on hover), so these only name one end. */
-  .presentation-exit { animation: ed-fade-from var(--ed-dur, 180ms) ease backwards; }
-  .presentation-exit.is-closing { animation: ed-fade-to var(--ed-dur, 180ms) ease forwards; pointer-events: none; }
+  .presentation-exit { animation: ed-fade-from var(--ed-dur, 180ms) var(--cb-ease) backwards; }
+  .presentation-exit.is-closing { animation: ed-fade-to var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
+  .sidebar-pill { animation: cb-rise var(--ed-dur, 180ms) var(--cb-ease) backwards; }
+  /* Presentation mode: the page fades up on black; leaving it, the bars fade back in
+     (they were display:none, so their animation plays again when they return) */
+  .app.is-presenting .pdf-viewer-container { animation: ed-fade-from calc(var(--ed-dur, 180ms) * 2) var(--cb-ease) backwards; }
+  .topbar-wrap, .toolbar, .tab-bar { animation: ed-fade-from var(--ed-dur, 180ms) var(--cb-ease) backwards; }
 }
 @keyframes ed-fade-from { from { opacity: 0; } }
 @keyframes ed-fade-to   { to { opacity: 0; } }
@@ -3531,7 +3532,7 @@ html[data-kb] .modal-dialog .cf-l4 {
 
 @media (prefers-reduced-motion: no-preference) {
   .tree-children,
-  .outline-children { animation: ed-expand min(var(--ed-dur, 180ms), 180ms) cubic-bezier(.4,0,.6,1) backwards; }
+  .outline-children { animation: ed-expand min(var(--ed-dur, 180ms), 180ms) var(--cb-ease) backwards; }
 }
 
 /* Small confirmations. Bookmark pop is click-triggered (.pop is set from
@@ -3546,7 +3547,7 @@ html[data-kb] .modal-dialog .cf-l4 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bookmark-toggle.active.pop svg { animation: ed-icon-pop var(--ed-dur, 260ms) cubic-bezier(.4,0,.6,1); }
+  .bookmark-toggle.active.pop svg { animation: ed-icon-pop var(--ed-dur, 260ms) var(--cb-ease); }
   .copy-file-check path {
     stroke-dasharray: 18;
     animation: ed-check-draw var(--ed-dur, 180ms) ease-out backwards;
@@ -3643,8 +3644,8 @@ html[data-kb] .modal-dialog .cf-l4 {
 @keyframes ed-tick-pop { from { opacity: 0; transform: scale(0.4); } }
 @media (prefers-reduced-motion: no-preference) {
   .password-wrong { animation: ed-fade var(--ed-dur, 180ms) ease backwards; }
-  .storage-bar-fill { transition: width var(--ed-dur, 260ms) cubic-bezier(.4,0,.6,1); }
-  .rotate-thumb-tick { animation: ed-tick-pop var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) backwards; }
+  .storage-bar-fill { transition: width var(--ed-dur, 260ms) var(--cb-ease); }
+  .rotate-thumb-tick { animation: ed-tick-pop var(--ed-dur, 180ms) var(--cb-ease) backwards; }
 }
 
 /* PDF form fields, text selection and the annotation toolbar. pdf.js builds
@@ -3717,7 +3718,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   line-height: 1.4;
   overflow-wrap: anywhere;
   pointer-events: none;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--cb-sh2);
 }
 
 @keyframes ed-tip-in  { from { opacity: 0; } }
@@ -3738,9 +3739,9 @@ html[data-kb] .modal-dialog .cf-l4 {
   height: 18px;
   padding: 0;
   background: var(--cb-surface-2);
-  border: 1px solid var(--cb-ink-dim);
+  border: 1px solid var(--cb-line-2);
   border-radius: var(--cb-radius-sm);
-  color: #0b1020;
+  color: var(--cb-on-acc);
   cursor: pointer;
   transition: background-color var(--ed-hover) ease, border-color var(--ed-hover) ease;
 }
@@ -3769,22 +3770,19 @@ html[data-kb] .modal-dialog .cf-l4 {
   position: relative;
   flex: 1;
   height: 4px;
-  border-radius: 2px;
   background: var(--cb-surface-3);
 }
 
 .ed-slider-fill {
   height: 100%;
-  border-radius: 2px;
   background: var(--cb-mint);
 }
 
 .ed-slider-thumb {
   position: absolute;
   top: 50%;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
+  width: 16px;
+  height: 16px;
   background: var(--cb-mint);
   border: 2px solid var(--cb-surface-1);
   box-shadow: 0 0 0 1px var(--cb-mint);
@@ -3808,15 +3806,15 @@ html[data-kb] .modal-dialog .cf-l4 {
 @media (prefers-reduced-motion: no-preference) {
   .manage-bar { animation: ed-fade var(--ed-dur, 260ms) ease backwards; }
   .manage-bar.is-closing { animation: ed-fade-out var(--ed-dur, 180ms) ease forwards; pointer-events: none; }
-  .collapse { animation: ed-collapse-in var(--ed-dur, 260ms) cubic-bezier(.4,0,.6,1) backwards; }
-  .collapse.is-closing { animation: ed-collapse-out var(--ed-dur, 260ms) cubic-bezier(.4,0,.6,1) forwards; pointer-events: none; }
-  .tree-select-box { animation: ed-tick-in var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) backwards; }
-  .tree-view.manage-closing .tree-select-box { animation: ed-tick-out var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) forwards; pointer-events: none; }
+  .collapse { animation: ed-collapse-in var(--ed-dur, 260ms) var(--cb-ease) backwards; }
+  .collapse.is-closing { animation: ed-collapse-out var(--ed-dur, 260ms) var(--cb-ease-in) forwards; pointer-events: none; }
+  .tree-select-box { animation: ed-tick-in var(--ed-dur, 180ms) var(--cb-ease) backwards; }
+  .tree-view.manage-closing .tree-select-box { animation: ed-tick-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
   .add-fab { transition: opacity var(--ed-dur, 180ms) ease, visibility 0s; }
   .add-fab.is-hidden { transition: opacity var(--ed-dur, 180ms) ease, visibility 0s linear var(--ed-dur, 180ms); }
   .manage-row-label { animation: ed-fade var(--ed-dur, 180ms) ease backwards; }
-  .sort-menu-list { animation: ed-drop var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) both; }
-  .sort-menu-list.is-closing { animation: ed-drop-out var(--ed-dur, 180ms) cubic-bezier(.4,0,.6,1) forwards; pointer-events: none; }
+  .sort-menu-list { animation: ed-drop var(--ed-dur, 180ms) var(--cb-ease) both; }
+  .sort-menu-list.is-closing { animation: ed-drop-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
 }
 
 /* Result window after adding, sending or receiving files: a green line for what
@@ -3828,8 +3826,8 @@ html[data-kb] .modal-dialog .cf-l4 {
 }
 
 .result-ok { color: var(--cb-mint); }
-.result-warn { color: #e0a030; }
-.copy-progress-icon.done.warn { border-color: #e0a030; }
+.result-warn { color: var(--cb-warn); }
+.copy-progress-icon.done.warn { border-color: var(--cb-warn); }
 
 .result-names {
   max-height: 180px;
@@ -3861,45 +3859,8 @@ html[data-kb] .modal-dialog .cf-l4 {
 }
 :root[data-accent] { --cb-grad: var(--cb-mint); --cf-line: var(--cb-mint); }
 
-/* Settings → Theme → Accent: one round swatch per colour. */
-.ed-accent-row { display: flex; flex-wrap: wrap; gap: 4px; }
-.ed-accent {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-.ed-accent span {
-  display: block;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  transition: box-shadow var(--ed-hover) ease;
-}
-.ed-accent[aria-pressed="true"] span {
-  border-color: var(--cb-ink);
-  box-shadow: 0 0 0 2px var(--swatch);
-}
-
 /* Manage bar: spans the whole app at the bottom (portalled into .manage-slot,
    see TreeView.jsx), laid out as one wrapping row. */
-/* The title bar banner and the splash screen stay brand-coloured: they keep the
-   brand mint when Settings → Accent re-points --cb-mint for the rest of the app. */
-.cb-banner,
-.cb-splash { --cb-mint: #3FE0C5; }
-:root[data-theme="light"] .cb-banner,
-:root[data-theme="light"] .cb-splash { --cb-mint: #1CC2A3; }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) .cb-banner,
-  :root:not([data-theme]) .cb-splash { --cb-mint: #1CC2A3; }
-}
-
 /* Manage bar: full width at the bottom of the app (portalled into .manage-slot,
    see TreeView.jsx and ManageBar.jsx). The popover must escape the grow wrapper. */
 .manage-slot { flex-shrink: 0; position: relative; z-index: 5; }
@@ -3921,7 +3882,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   align-items: center;
   gap: 6px;
   padding: 4px 6px 4px 12px;
-  border-radius: 14px;
+  border-radius: 999px;
   background: color-mix(in srgb, var(--cb-mint) 14%, transparent);
   color: var(--cb-mint);
   font-weight: 700;
@@ -3944,28 +3905,28 @@ html[data-kb] .modal-dialog .cf-l4 {
 .mb-link:disabled { opacity: 0.35; cursor: default; }
 .mb-group {
   display: flex; align-items: center; gap: 2px; padding: 2px;
-  border: 1px solid var(--cb-line-2); border-radius: 10px;
+  border: 1px solid var(--cb-line-2); border-radius: var(--cb-radius-sm);
 }
 .mb-group.plain { border-color: transparent; }
 .mb-btn {
   position: relative;
   display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
   min-width: 58px; padding: 6px 10px;
-  border: none; border-radius: 8px;
+  border: none; border-radius: var(--cb-radius-sm);
   background: none; color: var(--cb-ink-2);
   font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap;
 }
 .mb-btn:hover:not(:disabled) { background: var(--cb-surface-2); color: var(--cb-ink); }
 .mb-btn.on { background: color-mix(in srgb, var(--cb-mint) 14%, transparent); color: var(--cb-mint); }
 .mb-btn:disabled { opacity: 0.35; cursor: default; }
-.mb-btn.danger { color: #ff7a8a; }
-.mb-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, #ff7a8a 12%, transparent); color: #ff7a8a; }
+.mb-btn.danger { color: var(--cb-danger); }
+.mb-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--cb-danger) 12%, transparent); color: var(--cb-danger); }
 .mb-spacer { flex: 1 1 auto; }
 .mb-div { width: 1px; height: 28px; background: var(--cb-line-2); }
 .mb-star { position: relative; display: flex; }
 .mb-star .star-palette {
   position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
   margin: 0; padding: 6px 8px; gap: 6px;
-  background: var(--cb-surface-2); border-radius: 10px; z-index: 6;
+  background: var(--cb-surface-2); border-radius: var(--cb-radius-sm); z-index: 6;
 }
 .mb-star .star-swatch { flex: 0 0 36px; }

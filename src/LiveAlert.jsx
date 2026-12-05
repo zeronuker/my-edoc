@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { animDurationMs } from "./useTransitionAnim.js";
 
 const HOLD_MS = 3000;
-const SETTLE_MS = 700; // the shrink-back transition, see .live-alert in oxygen.css
 
 // A dot at the top of the screen grows into a pill with the message, holds, then
 // shrinks away. Mount it with a new `key` to play it again; `onDone` fires once gone.
@@ -11,6 +11,7 @@ export default function LiveAlert({ text, onDone }) {
   doneRef.current = onDone;
 
   useEffect(() => {
+    const SETTLE_MS = animDurationMs() * 3.2; // the shrink-back transition, see .live-alert in oxygen.css
     const timers = [
       setTimeout(() => setOpen(true), 30),
       setTimeout(() => setOpen(false), 30 + HOLD_MS),

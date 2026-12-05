@@ -1,19 +1,20 @@
 import { progressWindow } from "./appHelpers.js";
 import ChamferFrame from "@brand/ChamferFrame";
+import DrawnLoader from "@brand/DrawnLoader";
 
 // Shown while files are being copied into the app's storage — on Add folder,
 // Update and Add files. Only a short window of rows around the file being
 // copied is drawn, with a count and bar for the rest: drawing one row per
 // file made every finished file re-render the whole list, so a big folder
 // got slower the bigger it was.
-export default function CopyProgressModal({ title, folderName, files, doneCount, onCancel }) {
+export default function CopyProgressModal({ title, folderName, files, doneCount, onCancel, closing }) {
   const pct = files.length ? Math.round((doneCount / files.length) * 100) : 0;
   const [start, end] = progressWindow(files.length, doneCount);
 
   return (
     <>
-      <div className="modal-backdrop" />
-      <ChamferFrame className="modal-dialog copy-progress-dialog" role="dialog" aria-modal="true">
+      <div className={`modal-backdrop${closing ? " is-closing" : ""}`} />
+      <ChamferFrame className={`modal-dialog copy-progress-dialog${closing ? " is-closing" : ""}`} role="dialog" aria-modal="true">
         <div className="update-dialog-header">
           <span className={`copy-progress-icon${doneCount === files.length ? " done" : ""}`} />
           <div>
@@ -21,6 +22,8 @@ export default function CopyProgressModal({ title, folderName, files, doneCount,
             <div className="update-dialog-subtitle">{folderName}</div>
           </div>
         </div>
+
+        <DrawnLoader art="copy" className="copy-progress-art" />
 
         <div className="copy-progress-line">
           <span>
@@ -58,7 +61,7 @@ export default function CopyProgressModal({ title, folderName, files, doneCount,
         </div>
 
         <div className="update-dialog-actions">
-          <button className="cb-btn" onClick={onCancel}>
+          <button className="cb-btn" onClick={onCancel} disabled={closing}>
             Cancel
           </button>
         </div>

@@ -292,7 +292,7 @@ export const CHANGELOG = [
     ],
   },
   {
-    v: 'v4.2', date: 'Nov 2026', current: true, title: 'New Settings window & accent colours',
+    v: 'v4.2', date: 'Nov 2026', title: 'New Settings window & accent colours',
     notes: [
       'IMP: New Settings window in the shared ClaudeBorne layout: tabs down the left, full screen on a phone. Two tabs (General, About), switches for on/off options.',
       'NEW: Accent colour: ClaudeBorne, Emerald, Gold, Rose or Violet (same five as eLogbook and the superapp); the open tab follows it.',
@@ -304,6 +304,20 @@ export const CHANGELOG = [
       'IMP: OxygenOS-style motion and depth: gliding tab underline, spring dialogs, glass bars, smooth folder collapse and loading skeleton; wider Normal/Slow/Slower animation speeds.',
       'FIX: Pop-ups centre in the space above the on-screen keyboard, and page scrolling is locked behind them.',
       'FIX: Switching document tabs no longer jumps: the page appears already fitted and fades in.',
+    ],
+  },
+  {
+    v: 'v4.3', date: 'Dec 2026', current: true, title: 'One ClaudeBorne look with eLogbook and the superapp',
+    notes: [
+      'IMP: Buttons are raised keys that sink when pressed, the same as in eLogbook and the superapp.',
+      'NEW: Font choice in Settings: JetBrains Mono (default), IBM Plex Mono, Roboto Mono, Space Mono or Courier New.',
+      'NEW: Cascade animation style: list rows come in one after another.',
+      'IMP: Opening a PDF shows a drawn document being read; copying shows a file flying between folders.',
+      'IMP: The same shadows, motion speeds and closing animations as the other ClaudeBorne apps.',
+      'IMP: Remove and Discard dialogs are red.',
+      'IMP: The copy window, presentation mode, search results and the phone sidebar button now animate in and out.',
+      'FIX: The selected file in the tree was orange instead of your accent.',
+      'FIX: Error screen text colour.',
     ],
   },
 ]

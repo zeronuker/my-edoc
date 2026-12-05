@@ -20,6 +20,7 @@ export default function SearchResults({ query, folders, onOpenResult }) {
           <div
             key={i}
             className="search-result-file"
+            style={{ "--i": i }}
             role="button"
             tabIndex={0}
             onClick={() => onOpenResult(r.handle)}

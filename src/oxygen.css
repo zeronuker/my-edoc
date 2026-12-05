@@ -1,26 +1,20 @@
 /* =================================================================
-   OxygenOS "feel" layer for eDoc — motion + depth only. The ClaudeBorne
-   look (fonts, colours, corners) is unchanged. Loaded after App.css (see
-   main.jsx), so it overrides by order. Every duration is a multiple of
-   --ed-dur, so Settings → Animation (off / speed) still governs it all, and
-   everything sits inside prefers-reduced-motion: no-preference.
-   Works the same on desktop, iPad and phone; hover-only effects are limited
-   to devices that hover, press feedback applies everywhere.
-   To revert: delete this file and its import in main.jsx.
+   eDoc's motion + depth layer, on the shared ClaudeBorne design language
+   (brand-kit/static/css/brand.css + motion.css, rules in brand-kit/DESIGN.md).
+   Loaded after App.css (see main.jsx), so it overrides by order. Every duration
+   is a multiple of --ed-dur (= the brand's --cb-dur, both set in App.jsx from
+   Settings → Animation), and the brand's off switch stops everything.
+   Hover-only effects are limited to devices that hover; press feedback
+   applies everywhere.
    ================================================================= */
 
 :root {
-  --oxy-ease:   cubic-bezier(.22, 1, .36, 1);     /* smooth deceleration */
-  --oxy-spring: cubic-bezier(.34, 1.56, .64, 1);  /* slight overshoot */
-  --oxy-d: var(--ed-dur, 180ms);
-  --oxy-hi:  inset 0 1px 0 rgba(255, 255, 255, .08);
-  --oxy-sh1: 0 1px 2px rgba(0, 0, 0, .25), 0 6px 18px rgba(0, 0, 0, .22);
-  --oxy-sh2: 0 2px 4px rgba(0, 0, 0, .25), 0 16px 40px rgba(0, 0, 0, .38);
-}
-:root[data-theme="light"] {
-  --oxy-hi:  inset 0 1px 0 rgba(255, 255, 255, .7);
-  --oxy-sh1: 0 1px 2px rgba(20, 30, 60, .08), 0 6px 18px rgba(20, 30, 60, .10);
-  --oxy-sh2: 0 2px 4px rgba(20, 30, 60, .10), 0 16px 40px rgba(20, 30, 60, .18);
+  --oxy-ease:   var(--cb-ease);
+  --oxy-spring: var(--cb-spring);
+  --oxy-d: var(--ed-dur, 260ms);
+  --oxy-hi:  0 0 0 transparent;
+  --oxy-sh1: var(--cb-sh1);
+  --oxy-sh2: var(--cb-sh2);
 }
 
 /* ── Glass bars (top bar, toolbar, tab strip) and floating chrome ── */
@@ -31,8 +25,7 @@
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
-.toolbar { box-shadow: 0 8px 22px rgba(0, 0, 0, .16); }
-:root[data-theme="light"] .toolbar { box-shadow: 0 8px 22px rgba(20, 30, 60, .10); }
+.toolbar { box-shadow: var(--cb-sh1); }
 /* These float over the document, so the blur is real */
 .page-pill,
 .sidebar-pill,
@@ -44,17 +37,33 @@
   box-shadow: var(--oxy-hi), var(--oxy-sh2);
 }
 
-/* ── Buttons: spring press everywhere, lift only where there is hover ── */
+/* ── Buttons are keycaps (the brand look: .cb-btn itself is styled in brand.css).
+   A solid face on a 2px edge; it lifts a pixel under the mouse and sinks onto its
+   edge when pressed. Chosen / open = accent tint. The zoom pill is one keycap
+   holding three flat parts. ── */
 .icon-btn,
 .bookmark-toggle,
 .reading-theme-trigger,
 .annotate-tool,
 .view-mode-trigger,
 .zoom-more,
+.zoom-pill,
+.recent-clear-btn {
+  background: var(--cb-surface-2);
+  border: 1px solid var(--cb-line-2);
+  box-shadow: 0 2px 0 var(--cb-edge), var(--cb-sh1);
+}
+.icon-btn,
+.bookmark-toggle,
+.reading-theme-trigger,
+.annotate-tool,
+.view-mode-trigger,
+.zoom-more,
+.zoom-pill,
 .zoom-pill button,
 .page-pill button,
 .sidebar-tab,
-.cb-btn,
+.recent-clear-btn,
 .add-folder-fab {
   transition:
     background-color var(--ed-hover) ease,
@@ -64,29 +73,44 @@
     transform calc(var(--ed-hover) * 3.5) var(--oxy-spring),
     box-shadow calc(var(--ed-hover) * 2.5) var(--oxy-ease);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .zoom-pill button:active:not(:disabled),
-  .sidebar-tab:active,
-  .cb-btn:active:not(:disabled),
-  .bookmark-toggle:active,
-  .reading-theme-trigger:active,
-  .annotate-tool:active,
-  .view-mode-trigger:active,
-  .zoom-more:active { transform: scale(.94); }
+:is(.icon-btn, .bookmark-toggle, .reading-theme-trigger, .annotate-tool, .view-mode-trigger, .zoom-more, .recent-clear-btn):hover:not(:disabled),
+.zoom-pill:hover {
+  background: var(--cb-surface-3);
+  border-color: var(--cb-mint);
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .icon-btn:hover,
-  .bookmark-toggle:hover,
-  .reading-theme-trigger:hover,
-  .annotate-tool:hover,
-  .view-mode-trigger:hover,
-  .zoom-more:hover,
-  .cb-btn:hover:not(:disabled),
-  .add-folder-fab:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--oxy-hi), var(--oxy-sh1); }
-  .icon-btn:active,
-  .cb-btn:active:not(:disabled),
-  .add-folder-fab:active:not(:disabled) { transform: scale(.94); }
+.zoom-pill button:hover { background: color-mix(in srgb, var(--cb-mint) 10%, transparent); }
+.reading-theme-trigger.active,
+.bookmark-toggle.active,
+.annotate-tool.active,
+:is(.reading-theme-trigger, .annotate-tool, .view-mode-trigger, .zoom-more)[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--cb-mint) 14%, var(--cb-surface-2));
+  border-color: var(--cb-mint);
+  color: var(--cb-mint);
 }
+:is(.icon-btn, .bookmark-toggle, .reading-theme-trigger, .annotate-tool, .view-mode-trigger, .zoom-more, .recent-clear-btn):active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--cb-edge);
+  transition-duration: var(--ed-hover);
+}
+:is(.icon-btn, .view-mode-trigger, .recent-clear-btn):disabled { box-shadow: none; }
+.zoom-pill button:active:not(:disabled),
+.sidebar-tab:active { transform: scale(.94); }
+@media (hover: hover) {
+  :is(.icon-btn, .bookmark-toggle, .reading-theme-trigger, .annotate-tool, .view-mode-trigger, .zoom-more, .recent-clear-btn):hover:not(:disabled):not(:active),
+  .add-folder-fab:hover:not(:disabled) { transform: translateY(-1px); }
+}
+.add-folder-fab:active:not(:disabled) { transform: scale(.94); }
+
+/* The main button of every dialog (Save, Remove, Done...): the brand primary keycap */
+.cb-btn.update-dialog-now:not(.cb-btn--danger) {
+  background: var(--cb-pri);
+  border-color: transparent;
+  color: var(--cb-on-acc);
+  font-weight: 700;
+  box-shadow: 0 2px 0 var(--cb-pri-edge), var(--cb-sh1);
+}
+.cb-btn.update-dialog-now:not(.cb-btn--danger):hover:not(:disabled) { background: var(--cb-pri); border-color: transparent; filter: brightness(1.08); }
+.cb-btn.update-dialog-now:disabled { box-shadow: none; opacity: .5; }
 
 /* ── 1. Document tabs: the underline glides to the active tab (see TabBar.jsx) ── */
 .tab-ind {
@@ -126,19 +150,18 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .tab-ind-go {
-    transition: transform calc(var(--oxy-d) * 2.5) var(--oxy-spring), width calc(var(--oxy-d) * 2) var(--oxy-ease);
+    transition: transform calc(var(--oxy-d) * 2.2) var(--oxy-spring), width calc(var(--oxy-d) * 2.2) var(--oxy-ease);
   }
 }
 
-/* ── 3. Spring dialogs and a blurrier backdrop ── */
-@keyframes ed-pop     { from { opacity: 0; transform: translate(-50%, -44%) scale(.9); } to { opacity: 1; transform: translate(-50%, -50%); } }
-@keyframes ed-pop-out { from { opacity: 1; transform: translate(-50%, -50%); } to { opacity: 0; transform: translate(-50%, -47%) scale(.94); } }
-.modal-backdrop { backdrop-filter: blur(6px) saturate(140%); -webkit-backdrop-filter: blur(6px) saturate(140%); }
-.modal-dialog { box-shadow: var(--oxy-hi), var(--oxy-sh2); }
+/* ── 3. Dialogs: the brand pop (cb-pop-in / cb-pop-out in motion.css), kept as
+   ed-pop here because these windows are centred with a transform. ── */
+@keyframes ed-pop     { from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(.94); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@keyframes ed-pop-out { from { opacity: 1; transform: translate(-50%, -50%); } to { opacity: 0; transform: translate(-50%, calc(-50% + 6px)) scale(.96); } }
 @media (prefers-reduced-motion: no-preference) {
   .modal-dialog { animation-duration: calc(var(--oxy-d) * 2); animation-timing-function: var(--oxy-spring); }
   /* close stays 1x so the unmount timers (usePresence) still match */
-  .modal-dialog.is-closing { animation-duration: var(--oxy-d); animation-timing-function: var(--oxy-ease); }
+  .modal-dialog.is-closing { animation-duration: var(--oxy-d); animation-timing-function: var(--cb-ease-in); }
   .modal-dialog.move-picker,
   .modal-dialog.move-picker.is-closing { animation-timing-function: var(--oxy-ease); } /* full-screen sheet: no overshoot */
 }
@@ -148,7 +171,7 @@
 @keyframes oxy-fab-item { from { opacity: 0; transform: translateY(18px) scale(.7); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .add-fab-menu { animation: oxy-fab-menu calc(var(--oxy-d) * 2.2) var(--oxy-spring) both; }
-  .add-fab-menu.is-closing { animation: ed-pop-up-out var(--oxy-d) var(--oxy-ease) forwards; }
+  .add-fab-menu.is-closing { animation: ed-pop-up-out var(--oxy-d) var(--cb-ease-in) forwards; }
   .add-fab-menu .tree-kebab-item {
     transform-origin: left bottom;
     animation: oxy-fab-item calc(var(--oxy-d) * 2.2) var(--oxy-spring) backwards;
@@ -161,7 +184,7 @@
 /* ── 6. Folder tree: springy open, accent edge on hover, tap ripple ── */
 @keyframes oxy-expand { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .tree-children { animation: oxy-expand calc(var(--oxy-d) * 1.8) var(--oxy-spring) backwards; }
+  .tree-children { animation: oxy-expand var(--oxy-d) var(--oxy-ease) backwards; }
   .collapse { animation-timing-function: var(--oxy-ease); }
   .collapse.is-closing { animation-timing-function: var(--oxy-ease); }
 }
@@ -192,7 +215,7 @@
 .ed-check[aria-checked="true"] { box-shadow: 0 0 10px color-mix(in srgb, var(--cb-mint) 40%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
   .manage-bar { animation: oxy-bar-up calc(var(--oxy-d) * 2.2) var(--oxy-spring) backwards; }
-  .manage-bar.is-closing { animation: ed-fade-out var(--oxy-d) ease forwards; }
+  .manage-bar.is-closing { animation: ed-fade-out var(--oxy-d) var(--cb-ease-in) forwards; }
   .ed-check:active { transform: scale(.88); }
   .ed-check[aria-checked="true"] svg { animation: oxy-tick calc(var(--oxy-d) * 2) var(--oxy-spring) backwards; }
 }
@@ -204,7 +227,7 @@
   background: color-mix(in srgb, var(--cb-surface-1) 84%, transparent);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  box-shadow: 0 -8px 22px rgba(0, 0, 0, .16), 0 -1px 14px color-mix(in srgb, var(--cb-mint) 25%, transparent);
+  box-shadow: var(--cb-sh2), 0 -1px 14px color-mix(in srgb, var(--cb-mint) 25%, transparent);
 }
 .mb-btn, .mb-link, .mb-clear, .mb-pill {
   transition:
@@ -220,7 +243,7 @@
   .mb-clear:active { transform: scale(.92); }
   .mb-group { animation: oxy-pop-in calc(var(--oxy-d) * 2) var(--oxy-spring) backwards; }
   .mb-star .star-palette { animation: oxy-pop-in calc(var(--oxy-d) * 2) var(--oxy-spring) backwards; }
-  .mb-star .star-palette.is-closing { animation: oxy-pop-out var(--oxy-d) ease forwards; }
+  .mb-star .star-palette.is-closing { animation: oxy-pop-out var(--oxy-d) var(--cb-ease-in) forwards; }
   .mb-star .star-swatch { transition: transform calc(var(--ed-hover) * 3.5) var(--oxy-spring); }
   .mb-star .star-swatch:active { transform: scale(.85); }
 }
@@ -230,14 +253,13 @@
 }
 
 /* ── 8. Progress: shimmer sweep while running, glow when full; storage bar grows in ── */
-@keyframes oxy-sweep { to { transform: translateX(100%); } }
 @keyframes oxy-grow  { from { transform: scaleX(0); } }
 @keyframes oxy-pop   { from { transform: scale(0); } to { transform: none; } }
 .copy-progress-bar-fill { position: relative; background: var(--cb-grad); }
 .copy-progress-bar-fill::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent);
-  transform: translateX(-100%); animation: oxy-sweep 1.2s linear infinite;
+  translate: -100% 0; animation: cb-sweep 1.2s linear infinite;
 }
 .copy-progress-bar-fill[style*="width: 100%"] { box-shadow: 0 0 12px color-mix(in srgb, var(--cb-mint) 70%, transparent); }
 .copy-progress-bar-fill[style*="width: 100%"]::after { animation: none; display: none; }
@@ -249,19 +271,13 @@
   .copy-progress-icon.done { animation: oxy-pop calc(var(--oxy-d) * 2.5) var(--oxy-spring) backwards; }
 }
 
-/* ── 9. Loading: shimmering placeholder pages ── */
+/* ── 9. Loading: a page still being drawn shimmers (opening a file: DrawnLoader in Pane.jsx) ── */
 @keyframes oxy-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
-.viewer-empty:has(.viewer-skeleton) { flex-direction: column; gap: 22px; }
-.viewer-skeleton { display: flex; gap: 14px; }
-.viewer-skeleton-page { width: clamp(84px, 16vw, 150px); aspect-ratio: 3 / 4; padding: 12%; background: var(--cb-surface-3); border-radius: 2px; }
-.viewer-skeleton-page i,
 .pdfViewer .page.loadingIcon {
   background-image: linear-gradient(90deg, var(--cb-surface-3) 25%, color-mix(in srgb, var(--cb-ink) 12%, var(--cb-surface-3)) 40%, var(--cb-surface-3) 55%);
   background-size: 300% 100%;
   animation: oxy-shimmer 1.4s linear infinite;
 }
-.viewer-skeleton-page i { display: block; height: 7%; margin-bottom: 9%; border-radius: 2px; }
-.viewer-skeleton-page i:last-child { width: 60%; }
 
 /* ── 10. Empty state: the icon floats; dragging a file over lights up the drop zone ── */
 @keyframes oxy-bob { 50% { translate: 0 -8px; } }
@@ -275,19 +291,17 @@
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--cb-mint) 60%, transparent), inset 0 0 60px color-mix(in srgb, var(--cb-mint) 14%, transparent);
 }
 
-/* Animations switched off in Settings: stop the endless loops too (App.jsx sets data-anim) */
-html[data-anim="off"] .empty-illustration-icon,
-html[data-anim="off"] .viewer-skeleton-page i,
-html[data-anim="off"] .pdfViewer .page.loadingIcon,
-html[data-anim="off"] .copy-progress-bar-fill::after { animation: none; }
+/* Animations off: the endless loops stop (the brand off switch in motion.css runs
+   them to their end; these would otherwise sit at a half-faded frame) */
+html[data-reduce-motion="true"] :is(.empty-illustration-icon, .pdfViewer .page.loadingIcon, .copy-progress-bar-fill::after) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .empty-illustration-icon, .viewer-skeleton-page i, .pdfViewer .page.loadingIcon, .copy-progress-bar-fill::after { animation: none; }
+  :is(.empty-illustration-icon, .pdfViewer .page.loadingIcon, .copy-progress-bar-fill::after) { animation: none; }
 }
 
 /* ── 11. Narrow-screen sidebar drawer: springs in over a blurred backdrop ── */
 @media (max-width: 880px) {
   .sidebar-backdrop.open { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-  .sidebar { box-shadow: 12px 0 36px rgba(0, 0, 0, .35); }
+  .sidebar { box-shadow: var(--cb-sh3); }
   @media (prefers-reduced-motion: no-preference) {
     .sidebar.open { transition: transform calc(var(--oxy-d) * 2.5) var(--oxy-spring), visibility 0s; }
     .sidebar:not(.open) { transition: transform calc(var(--oxy-d) * 1.5) var(--oxy-ease), visibility 0s linear calc(var(--oxy-d) * 1.5); }
@@ -312,21 +326,12 @@ html[data-anim="off"] .copy-progress-bar-fill::after { animation: none; }
 }
 .live-alert.open .live-alert-text { opacity: 1; overflow: hidden; text-overflow: ellipsis; }
 
-/* ── Settings window (shared brand kit .cbs): same spring open and blurrier backdrop ──
-   The phone full-screen sheet (cbs-up) keeps its own motion. */
-@keyframes cbs-pop { from { opacity: 0; transform: translate(-50%, -44%) scale(.9); } }
-.cbs-scrim { backdrop-filter: blur(6px) saturate(140%); -webkit-backdrop-filter: blur(6px) saturate(140%); }
-@media (min-width: 641px) and (min-height: 501px) and (prefers-reduced-motion: no-preference) {
-  .cbs { animation-duration: calc(var(--cbs-dur, 260ms) * 2); animation-timing-function: var(--oxy-spring); }
-  .cbs.is-closing { animation-duration: calc(var(--cbs-dur, 260ms) * .75); animation-timing-function: ease-in; }
-}
-
 /* ── Phone tools panel: same spring slide and glass as the sidebar drawer ── */
 .toolbar-drawer {
   background: color-mix(in srgb, var(--cb-surface-1) 88%, transparent);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  box-shadow: -12px 0 36px rgba(0, 0, 0, .35);
+  box-shadow: var(--cb-sh3);
 }
 @media (prefers-reduced-motion: no-preference) {
   .toolbar-drawer.open { transition: transform calc(var(--oxy-d) * 2.5) var(--oxy-spring), visibility 0s; }

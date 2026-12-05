@@ -43,7 +43,7 @@ export default function ConfirmRemoveModal({ request, busy, onConfirm, onClose, 
           <button className="cb-btn" onClick={onClose} disabled={busy}>
             Cancel
           </button>
-          <button className="cb-btn update-dialog-now" onClick={onConfirm} disabled={busy}>
+          <button className="cb-btn update-dialog-now cb-btn--danger" onClick={onConfirm} disabled={busy}>
             {busy ? "Removing…" : "Remove"}
           </button>
         </div>

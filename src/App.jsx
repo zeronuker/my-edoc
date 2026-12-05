@@ -123,6 +123,7 @@ import PlaceFolderModal from "./PlaceFolderModal.jsx";
 import ChoiceModal from "./ChoiceModal.jsx";
 import DocumentInfoModal from "./DocumentInfoModal.jsx";
 import BrandBanner from "@brand/BrandBanner";
+import { fontCss } from "@brand/FontPicker";
 import SplashScreen from "@brand/SplashScreen";
 import UpdatePrompt from "@brand/UpdatePrompt";
 import { useUpdate } from "@brand/useUpdate";
@@ -134,7 +135,8 @@ const Settings = lazy(() => import("./Settings.jsx"));
 
 const DEFAULT_SETTINGS = {
   theme: "system",
-  accent: "gradient", // see ACCENTS in Settings.jsx
+  accent: "gradient", // see AccentSwatches (brand kit), used in Settings.jsx
+  fontType: "jetbrains", // the UI font, see FontPicker (brand kit)
   resumePosition: true,
   keepAwake: false,
   readingTheme: "off",
@@ -142,7 +144,7 @@ const DEFAULT_SETTINGS = {
   readingContrast: 100,
   autoHideSidebar: false,
   animEnabled: true,
-  animStyle: "slide", // "slide" | "rise"
+  animStyle: "slide", // "slide" | "rise" | "cascade"
   animSpeed: "normal", // "normal" | "slow" | "slower"
 };
 
@@ -242,6 +244,7 @@ function App() {
   const lastPasswordRef = useRef(null);
   const lastFlattenRef = useRef(null);
   const lastUploadRef = useRef(null);
+  const lastCopyRef = useRef(null);
   const lastRemoveRef = useRef(null); // keeps the confirmation's content on screen through its exit animation
   const [fabMenuOpen, setFabMenuOpen] = useState(false);
   const [wifiOpen, setWifiOpen] = useState(false); // Send / receive via wifi dialog
@@ -448,6 +451,10 @@ function App() {
   }, [settings.theme]);
 
   useEffect(() => {
+    document.documentElement.style.setProperty("--cb-font-mono", fontCss(settings.fontType));
+  }, [settings.fontType]);
+
+  useEffect(() => {
     if (!settings.accent || settings.accent === "gradient") delete document.documentElement.dataset.accent;
     else document.documentElement.dataset.accent = settings.accent;
   }, [settings.accent]);
@@ -536,7 +543,9 @@ function App() {
   useEffect(() => {
     const ms = settings.animEnabled === false ? 0 : ANIM_SPEED_MS[settings.animSpeed] || ANIM_SPEED_MS.normal;
     document.documentElement.style.setProperty("--ed-dur", `${ms}ms`);
+    document.documentElement.style.setProperty("--cb-dur", `${ms}ms`); // the brand kit's shared speed (motion.css)
     document.documentElement.dataset.anim = ms ? "on" : "off"; // lets oxygen.css stop endless loops
+    document.documentElement.dataset.reduceMotion = String(!ms); // the brand kit's off switch
   }, [settings.animEnabled, settings.animSpeed]);
 
   // While reading, this only kicks in if the user opted into "Keep screen
@@ -908,7 +917,7 @@ function App() {
         body: `${affected.length} file${affected.length === 1 ? " has" : "s have"} your saved annotations. The annotated version keeps opening instead of the updated file unless you discard it.`,
         items: affected.length > 8 ? [...affected.slice(0, 8), `…and ${affected.length - 8} more`] : affected,
         actions: [
-          { label: "Discard annotations", value: "discard", primary: true },
+          { label: "Discard annotations", value: "discard", primary: true, danger: true },
           { label: "Keep annotations", value: "keep" },
         ],
       });
@@ -1180,7 +1189,7 @@ function App() {
           body: `${affected.length} file${affected.length === 1 ? " you're replacing has" : "s you're replacing have"} your saved annotations. The annotated version keeps opening instead of the new file unless you discard it.`,
           items: affected.length > 8 ? [...affected.slice(0, 8), `…and ${affected.length - 8} more`] : affected,
           actions: [
-            { label: "Discard annotations", value: "discard", primary: true },
+            { label: "Discard annotations", value: "discard", primary: true, danger: true },
             { label: "Keep annotations", value: "keep" },
           ],
         });
@@ -1966,6 +1975,9 @@ function App() {
   if (flattenRequest) lastFlattenRef.current = flattenRequest;
   const flattenPresence = usePresence(!!flattenRequest);
   const flattenShown = flattenRequest ?? lastFlattenRef.current;
+  if (copyProgress) lastCopyRef.current = copyProgress;
+  const copyPresence = usePresence(!!copyProgress);
+  const copyShown = copyProgress ?? lastCopyRef.current;
   if (uploadReport) lastUploadRef.current = uploadReport;
   const uploadPresence = usePresence(!!uploadReport);
   const uploadShown = uploadReport ?? lastUploadRef.current;
@@ -2003,12 +2015,13 @@ function App() {
           />
         </Suspense>
       )}
-      {copyProgress && (
+      {copyPresence.present && copyShown && (
         <CopyProgressModal
-          title={copyProgress.title}
-          folderName={copyProgress.folderName}
-          files={copyProgress.files}
-          doneCount={copyProgress.doneCount}
+          title={copyShown.title}
+          folderName={copyShown.folderName}
+          files={copyShown.files}
+          doneCount={copyShown.doneCount}
+          closing={copyPresence.closing}
           onCancel={() => copyControllerRef.current?.abort()}
         />
       )}

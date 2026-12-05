@@ -1,6 +1,9 @@
 import { useState, useRef, useLayoutEffect } from "react";
 
-const ANIM_STYLES = ["slide", "rise"];
+const ANIM_STYLES = ["slide", "rise", "cascade"];
+
+// Cascade: these rows come in one after another (45ms apart, 24 steps at most; .ed-anim-cascade in App.css)
+const CASCADE_ROWS = ".tree-file, .tree-folder-label, .recent-header, .outline-row, .thumb, .move-picker-row";
 
 // Speed presets (ms) behind the --ed-dur CSS variable.
 export const ANIM_SPEED_MS = { normal: 260, slow: 600, slower: 1100 };
@@ -24,9 +27,15 @@ export function useTransitionAnim(key, order, animStyle) {
       return undefined;
     }
     setOn(true);
-    const t = setTimeout(() => setOn(false), 1500);
+    const t = setTimeout(() => setOn(false), Math.max(1500, animDurationMs() + 24 * 45 + 400));
     return () => clearTimeout(t);
   }, [key]);
+  useLayoutEffect(() => {
+    if (!on || animStyle !== "cascade") return;
+    document.querySelectorAll(".ed-anim-cascade").forEach((panel) =>
+      panel.querySelectorAll(CASCADE_ROWS).forEach((row, i) => row.style.setProperty("--i", i)),
+    );
+  }, [on, animStyle]);
   return {
     className: on ? `ed-anim-${ANIM_STYLES.includes(animStyle) ? animStyle : "slide"}` : "",
     style: { "--dir": dir.current },
