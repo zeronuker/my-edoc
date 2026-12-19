@@ -556,6 +556,57 @@ function App() {
     return () => undo.forEach((f) => f());
   }, [sidebarOpen]);
 
+  // Title bar hide / show (tap the logo). Same idea as above: the layout changes in ONE step (the PDF area
+  // resizes once), then everything below the bar glides with transform. Hiding: a copy of the bar slides out
+  // over the top. Showing: the real bar slides in. Skipped when the sidebar toggle is moving the bar too
+  // (the effect above does that), and when a collapsed sidebar already keeps the bar out of the layout.
+  const barMountedRef = useRef(false);
+  const sidebarMovedRef = useRef(false); // true only for the commit in which sidebarOpen changed
+  useLayoutEffect(() => { sidebarMovedRef.current = true; }, [sidebarOpen]);
+  useLayoutEffect(() => {
+    const sidebarChanged = sidebarMovedRef.current;
+    if (!barMountedRef.current) {
+      barMountedRef.current = true;
+      return undefined;
+    }
+    const app = appRef.current;
+    const ms = animDurationMs();
+    const wide = window.matchMedia("(min-width: 881px)").matches;
+    if (!app || !ms || sidebarChanged || (wide && !sidebarOpen)) return undefined;
+    const topbar = app.querySelector(".topbar");
+    const row = app.querySelector(".app-row");
+    if (!topbar || !row) return undefined;
+    const h = topbar.offsetHeight || topbarHeightRef.current;
+    if (!h) return undefined;
+
+    const opts = { duration: ms, easing: "cubic-bezier(.4, 0, .2, 1)" };
+    const undo = [];
+    const prevClip = app.style.overflow;
+    app.style.overflow = "clip"; // the gliding row sticks out past the bottom for a moment
+    const unclip = () => { app.style.overflow = prevClip; };
+    if (barHidden) {
+      const r = row.getBoundingClientRect();
+      const tc = topbar.cloneNode(true);
+      tc.classList.add("slide-ghost");
+      tc.setAttribute("aria-hidden", "true");
+      Object.assign(tc.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${h}px` });
+      document.body.append(tc);
+      const a1 = row.animate([{ transform: `translateY(${h}px)` }, { transform: "none" }], opts);
+      const a2 = tc.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { ...opts, fill: "forwards" });
+      a1.onfinish = a1.oncancel = unclip;
+      a2.onfinish = () => tc.remove();
+      undo.push(() => { a1.cancel(); a2.cancel(); tc.remove(); });
+    } else {
+      const a1 = row.animate([{ transform: `translateY(${-h}px)` }, { transform: "none" }], opts);
+      const a2 = topbar.animate([{ transform: "translateY(-100%)" }, { transform: "none" }], opts);
+      a1.onfinish = a1.oncancel = unclip;
+      undo.push(() => { a1.cancel(); a2.cancel(); });
+    }
+    return () => { undo.forEach((f) => f()); unclip(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [barHidden]);
+  useLayoutEffect(() => { sidebarMovedRef.current = false; });
+
   // Animation speed for every transition (sidebar tabs, dialogs, sidebar
   // slide). 0ms when animations are off, so everything becomes instant.
   useEffect(() => {
@@ -2259,7 +2310,7 @@ function App() {
       </div>
       </div>
       {/* Floats at the top centre; hidden by CSS when the toolbar row carries its own copy (App.css). */}
-      {barHidden && <TitleBarPill onShow={showTitleBar} />}
+      <TitleBarPill shown={barHidden} onShow={showTitleBar} />
       <div className="app-row">
         <div className={`sidebar-backdrop${sidebarOpen ? " open" : ""}`} onClick={() => setSidebarOpen(false)} />
         <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
