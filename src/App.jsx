@@ -123,8 +123,6 @@ import PlaceFolderModal from "./PlaceFolderModal.jsx";
 import ChoiceModal from "./ChoiceModal.jsx";
 import DocumentInfoModal from "./DocumentInfoModal.jsx";
 import BrandBanner from "@brand/BrandBanner";
-import TitleBarPill from "@brand/TitleBarPill";
-import { useTitleBarHidden } from "@brand/useTitleBarHidden";
 import { fontCss } from "@brand/FontPicker";
 import SplashScreen from "@brand/SplashScreen";
 import UpdatePrompt from "@brand/UpdatePrompt";
@@ -178,12 +176,6 @@ function App() {
   // Phone starts with the drawer closed; iPad and desktop start with the
   // sidebar expanded, regardless of window width.
   const [sidebarOpen, setSidebarOpen] = useState(() => !IS_MOBILE);
-  const [barHidden, setBarHidden] = useTitleBarHidden("ed_titlebar_hidden");
-  const showTitleBar = () => {
-    setBarHidden(false);
-    // Wide screens: a collapsed sidebar also keeps the bar away, so bring both back.
-    if (!sidebarOpen && window.matchMedia("(min-width: 881px)").matches) setSidebarOpen(true);
-  };
   // Narrow phones only (CSS-gated): the toolbar becomes a right-side drawer.
   const [toolbarOpen, setToolbarOpen] = useState(false);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
@@ -483,9 +475,6 @@ function App() {
   // once collapsed.
   const topbarRef = useRef(null);
   const topbarHeightRef = useRef(0);
-  // While the bar is hidden (tap the logo) it takes no room, so the slide uses 0 for its height.
-  const barHiddenRef = useRef(barHidden);
-  barHiddenRef.current = barHidden;
   useEffect(() => {
     const el = topbarRef.current;
     if (!el) return undefined;
@@ -525,13 +514,13 @@ function App() {
       a.oncancel = unclip;
       undo.push(() => a.cancel());
     };
-    const h = barHiddenRef.current ? 0 : topbarHeightRef.current;
     if (sidebarOpen) {
-      slideMain(-sidebar.offsetWidth, -h);
+      slideMain(-sidebar.offsetWidth, -topbarHeightRef.current);
       const a1 = sidebar.animate([{ transform: "translateX(-100%)" }, { transform: "none" }], opts);
-      const a2 = h ? topbar.animate([{ transform: "translateY(-100%)" }, { transform: "none" }], opts) : null;
-      undo.push(() => { a1.cancel(); a2?.cancel(); });
+      const a2 = topbar.animate([{ transform: "translateY(-100%)" }, { transform: "none" }], opts);
+      undo.push(() => { a1.cancel(); a2.cancel(); });
     } else {
+      const h = topbarHeightRef.current;
       // The row now starts where the top bar used to, so the old sidebar sat
       // h below it and the old top bar sat at the row's top.
       const r = row.getBoundingClientRect();
@@ -539,19 +528,17 @@ function App() {
       sc.classList.add("open", "slide-ghost");
       sc.setAttribute("aria-hidden", "true");
       Object.assign(sc.style, { left: `${r.left}px`, top: `${r.top + h}px`, height: `${r.height - h}px` });
-      const tc = h ? topbar.cloneNode(true) : null;
-      if (tc) {
-        tc.classList.add("slide-ghost");
-        tc.setAttribute("aria-hidden", "true");
-        Object.assign(tc.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${h}px` });
-      }
-      document.body.append(sc, ...(tc ? [tc] : []));
+      const tc = topbar.cloneNode(true);
+      tc.classList.add("slide-ghost");
+      tc.setAttribute("aria-hidden", "true");
+      Object.assign(tc.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${h}px` });
+      document.body.append(sc, tc);
       slideMain(sc.offsetWidth, h);
       const a1 = sc.animate([{ transform: "none" }, { transform: "translateX(-100%)" }], { ...opts, fill: "forwards" });
-      const a2 = tc?.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { ...opts, fill: "forwards" });
+      const a2 = tc.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { ...opts, fill: "forwards" });
       a1.onfinish = () => sc.remove();
-      if (a2) a2.onfinish = () => tc.remove();
-      undo.push(() => { a1.cancel(); a2?.cancel(); sc.remove(); tc?.remove(); });
+      a2.onfinish = () => tc.remove();
+      undo.push(() => { a1.cancel(); a2.cancel(); sc.remove(); tc.remove(); });
     }
     return () => undo.forEach((f) => f());
   }, [sidebarOpen]);
@@ -2227,7 +2214,7 @@ function App() {
           onClose={() => setRenameRequest(null)}
         />
       )}
-      <div className={`topbar-wrap${sidebarOpen ? "" : " collapsed"}${barHidden ? " bar-hidden" : ""}`}>
+      <div className={`topbar-wrap${sidebarOpen ? "" : " collapsed"}`}>
       <div ref={topbarRef} className="topbar">
         <button
           className="icon-btn sidebar-toggle"
@@ -2237,7 +2224,7 @@ function App() {
         >
           <IconLayoutSidebar size={16} />
         </button>
-        <BrandBanner subtitle="eDoc" onLogoTap={() => setBarHidden(true)} />
+        <BrandBanner subtitle="eDoc" />
         {/* Only shown on a phone that gets the toolbar row (wider than the
             ⋮ panel's breakpoint): the row is too full there, see App.css. */}
         <button
@@ -2258,8 +2245,6 @@ function App() {
         </button>
       </div>
       </div>
-      {/* Floats at the top centre; hidden by CSS when the toolbar row carries its own copy (App.css). */}
-      {barHidden && <TitleBarPill onShow={showTitleBar} />}
       <div className="app-row">
         <div className={`sidebar-backdrop${sidebarOpen ? " open" : ""}`} onClick={() => setSidebarOpen(false)} />
         <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
@@ -2494,7 +2479,6 @@ function App() {
         <main className="main">
           <div className={`sidebar-backdrop${toolbarOpen ? " open" : ""}`} onClick={() => setToolbarOpen(false)} />
           <Toolbar
-            pill={barHidden ? <TitleBarPill inline onShow={showTitleBar} /> : null}
             drawerOpen={toolbarOpen}
             onCloseDrawer={() => setToolbarOpen(false)}
             viewMode={viewMode}

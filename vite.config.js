@@ -17,8 +17,6 @@ export default defineConfig({
       '@brand/ChamferFrame': resolve(__dirname, 'brand-kit/component/ChamferFrame.jsx'),
       '@brand/UpdatePrompt': resolve(__dirname, 'brand-kit/component/UpdatePrompt.jsx'),
       '@brand/useUpdate': resolve(__dirname, 'brand-kit/component/useUpdate.js'),
-      '@brand/TitleBarPill': resolve(__dirname, 'brand-kit/component/TitleBarPill.jsx'),
-      '@brand/useTitleBarHidden': resolve(__dirname, 'brand-kit/component/useTitleBarHidden.js'),
       '@brand/Changelog': resolve(__dirname, 'brand-kit/component/Changelog.jsx'),
       '@brand/SettingsIcon': resolve(__dirname, 'brand-kit/component/SettingsIcon.jsx'),
       '@brand/SettingsWindow': resolve(__dirname, 'brand-kit/component/SettingsWindow.jsx'),
