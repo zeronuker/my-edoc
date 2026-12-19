@@ -74,6 +74,19 @@ body:has(.modal-backdrop, .move-picker) {
   display: contents;
 }
 
+/* Title bar hidden by tapping the logo (the pill brings it back). */
+.topbar-wrap.bar-hidden {
+  display: none;
+}
+
+/* The pill is the toolbar row's first item when that row is shown; the floating copy is for when it isn't. */
+.toolbar .cb-titlebar-pill {
+  margin-left: 8px;
+}
+.app:has(.toolbar .cb-titlebar-pill) > .cb-titlebar-pill:not(.cb-titlebar-pill--inline) {
+  display: none;
+}
+
 .topbar {
   display: flex;
   align-items: center;
@@ -3136,6 +3149,7 @@ html[data-kb] .modal-dialog .cf-l4 {
 /* Presentation mode: only the page remains, on black, with a faint exit
    button for devices that have no Escape key. */
 .app.is-presenting .topbar-wrap,
+.app.is-presenting .cb-titlebar-pill,
 .app.is-presenting .sidebar,
 .app.is-presenting .sidebar-backdrop,
 .app.is-presenting .toolbar,

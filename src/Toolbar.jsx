@@ -52,6 +52,7 @@ function fitTo(pdfViewer, value) {
 
 function DesktopToolbar({
   onRotate,
+  pill, // the "show title bar" pill, while the title bar is hidden
   viewMode,
   viewModeLocked,
   setViewMode,
@@ -127,6 +128,7 @@ function DesktopToolbar({
 
   return (
     <div className="toolbar">
+      {pill}
       <button
         className="icon-btn sidebar-toggle"
         onClick={onToggleSidebar}
