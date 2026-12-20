@@ -340,4 +340,11 @@ html[data-reduce-motion="true"] :is(.empty-illustration-icon, .pdfViewer .page.l
   .toolbar-drawer:not(.open) { transition: transform calc(var(--oxy-d) * 1.5) var(--oxy-ease), visibility 0s linear calc(var(--oxy-d) * 1.5); }
   .page-pill, .sidebar-pill, .tools-pill { transition: bottom calc(var(--oxy-d) * 1.5) var(--oxy-ease); }
   .app.tools-open .page-pill, .app.tools-open .sidebar-pill, .app.tools-open .tools-pill { transition: bottom calc(var(--oxy-d) * 2.5) var(--oxy-spring); }
+  /* The sidebar button follows the drawer out and back, on the drawer's timing. It springs out like the
+     ⋮ button only where there is room for the overshoot (under 380px it would pass the screen edge). */
+  .sidebar-pill { transition: bottom calc(var(--oxy-d) * 1.5) var(--oxy-ease), left calc(var(--oxy-d) * 1.5) var(--cb-ease); }
+  .app.sidebar-open .sidebar-pill { transition: bottom calc(var(--oxy-d) * 1.5) var(--oxy-ease), left calc(var(--oxy-d) * 2.5) var(--cb-ease); }
+  @media (min-width: 380px) {
+    .app.sidebar-open .sidebar-pill { transition: bottom calc(var(--oxy-d) * 1.5) var(--oxy-ease), left calc(var(--oxy-d) * 2.5) var(--oxy-spring); }
+  }
 }

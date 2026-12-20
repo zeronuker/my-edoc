@@ -10,7 +10,8 @@
     "test": "node --test",
     "preview": "vite preview",
     "brand:fonts": "node brand-kit/scripts/download-fonts.mjs",
-    "brand:icons": "node brand-kit/scripts/generate-brand-icons.mjs"
+    "brand:icons": "node brand-kit/scripts/generate-brand-icons.mjs",
+    "check:fit": "node scripts/check-fit.mjs"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
@@ -28,6 +29,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.2",
     "oxlint": "^1.69.0",
+    "puppeteer-core": "^25.19.0",
     "vite": "^8.1.0",
     "vite-plugin-pwa": "^1.3.0",
     "vite-plugin-static-copy": "^3.4.0"

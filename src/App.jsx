@@ -2065,7 +2065,7 @@ function App() {
   return (
     <div
       ref={appRef}
-      className={`app${IS_MOBILE ? " is-phone" : ""}${presenting ? " is-presenting" : ""}${toolbarOpen ? " tools-open" : ""}${split ? " pane-colours" : ""}${dragActive ? " is-dragover" : ""}`}
+      className={`app${IS_MOBILE ? " is-phone" : ""}${presenting ? " is-presenting" : ""}${toolbarOpen ? " tools-open" : ""}${sidebarOpen ? " sidebar-open" : ""}${split ? " pane-colours" : ""}${dragActive ? " is-dragover" : ""}`}
       onDragEnter={handleDragEnter} onDragLeave={handleDragLeave} onDragOver={handleDragOver} onDrop={handleDrop}>
       <Tooltip />
       {showSplash && (
@@ -2635,7 +2635,7 @@ function App() {
             <SearchResults query={globalSearch} folders={displayFolders} onOpenResult={openFile} />
           )}
           <button
-            className={`sidebar-pill${pdf && !loading ? " over-doc" : ""}`}
+            className={`sidebar-pill${sidebarOpen ? " open" : ""}${pdf && !loading ? " over-doc" : ""}`}
             onClick={() => {
               setToolbarOpen(false);
               setSidebarOpen((v) => !v);
@@ -2643,7 +2643,8 @@ function App() {
             aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
             aria-pressed={sidebarOpen}
           >
-            <IconLayoutSidebar size={16} />
+            <IconLayoutSidebar className="tp-dots" size={16} />
+            <IconX className="tp-close" size={16} />
           </button>
           {/* Phone view options: ⋮ opens the bottom panel (Toolbar.jsx), and turns into the ✕ that closes it. */}
           <button
