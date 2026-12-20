@@ -511,6 +511,17 @@ function PhoneDrawer({
       root.setProperty("--tools-h", "0px");
     };
   }, [open]);
+  // A tap anywhere outside the panel closes it (a click, so starting a scroll does not). The ⋮/✕
+  // button toggles the panel itself, so it is left out here.
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOnOutside = (e) => {
+      if (panelRef.current?.contains(e.target) || e.target.closest?.(".tools-pill")) return;
+      onClose();
+    };
+    document.addEventListener("click", closeOnOutside, true);
+    return () => document.removeEventListener("click", closeOnOutside, true);
+  }, [open, onClose]);
   return (
     <div ref={panelRef} className={`toolbar-drawer${open ? " open" : ""}`}>
       <div className="td-head">
