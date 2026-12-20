@@ -177,14 +177,14 @@ function App() {
   // sidebar expanded, regardless of window width.
   const [sidebarOpen, setSidebarOpen] = useState(() => !IS_MOBILE);
   // Title bar hide: tap the logo, and the logo reappears in the toolbar row to bring it back. The choice is saved
-  // per device. It only applies on desktop and iPad at 521px and wider: on a phone or a narrow window the title
+  // per device. It only applies on desktop and iPad at 600px and wider: on a phone or a narrow window the title
   // bar carries the ⋮ button, so it never hides there.
   const [barPref, setBarPref] = useState(() => {
     try { return localStorage.getItem("ed_titlebar_hidden") === "1"; } catch { return false; }
   });
-  const [barRoom, setBarRoom] = useState(() => window.matchMedia("(min-width: 521px)").matches);
+  const [barRoom, setBarRoom] = useState(() => window.matchMedia("(min-width: 600px)").matches);
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 521px)");
+    const mq = window.matchMedia("(min-width: 600px)");
     const onChange = () => setBarRoom(mq.matches);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
@@ -195,10 +195,6 @@ function App() {
       else localStorage.removeItem("ed_titlebar_hidden");
     } catch { /* storage blocked */ }
   }, [barPref]);
-  const canHideBar = !IS_MOBILE && barRoom;
-  const barHidden = barPref && canHideBar;
-  const barAnimRef = useRef(false); // set by a tap, so only a tap (not a resize) plays the slide
-  const toggleBar = () => { barAnimRef.current = true; setBarPref((v) => !v); };
   // Narrow phones only (CSS-gated): the toolbar becomes a right-side drawer.
   const [toolbarOpen, setToolbarOpen] = useState(false);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
@@ -309,6 +305,22 @@ function App() {
     setError,
     confirmLeave: confirmLeaveDocument,
   });
+  // The title bar hides on tap of its logo. Under 600px (the phone layout: no toolbar row, view
+  // options in the floating panel) the mini logo that brings it back sits in the tab bar, so
+  // there the bar can only hide while a document is open. Wider, the mini logo is in the toolbar
+  // row: desktop and iPad, not a phone held sideways (its Settings button lives in the bar).
+  const phoneLayout = !barRoom;
+  const canHideBar = phoneLayout ? tabs.length > 0 : !IS_MOBILE;
+  const barHidden = barPref && canHideBar;
+  const barAnimRef = useRef(false); // set by a tap, so only a tap (not a resize) plays the slide
+  const toggleBar = () => { barAnimRef.current = true; setBarPref((v) => !v); };
+  // The bar also slides away or back when a document opens or the last one closes (phone layout).
+  const hadTabsRef = useRef(tabs.length > 0);
+  useLayoutEffect(() => {
+    const has = tabs.length > 0;
+    if (phoneLayout && barPref && has !== hadTabsRef.current) barAnimRef.current = true;
+    hadTabsRef.current = has;
+  }, [tabs.length, phoneLayout, barPref]);
   // Everything below that reads "the open document" reads the active pane's.
   const {
     pdf,
@@ -2053,7 +2065,7 @@ function App() {
   return (
     <div
       ref={appRef}
-      className={`app${IS_MOBILE ? " is-phone" : ""}${presenting ? " is-presenting" : ""}${split ? " pane-colours" : ""}${dragActive ? " is-dragover" : ""}`}
+      className={`app${IS_MOBILE ? " is-phone" : ""}${presenting ? " is-presenting" : ""}${toolbarOpen ? " tools-open" : ""}${split ? " pane-colours" : ""}${dragActive ? " is-dragover" : ""}`}
       onDragEnter={handleDragEnter} onDragLeave={handleDragLeave} onDragOver={handleDragOver} onDrop={handleDrop}>
       <Tooltip />
       {showSplash && (
@@ -2270,7 +2282,7 @@ function App() {
           onClose={() => setRenameRequest(null)}
         />
       )}
-      <div className={`topbar-wrap${barHidden ? " collapsed" : ""}`}>
+      <div className={`topbar-wrap${canHideBar ? " hideable" : ""}${barHidden ? " collapsed" : ""}`}>
       <div ref={topbarRef} className="topbar" inert={barHidden}>
         <BrandBanner subtitle="eDoc" />
         {canHideBar && (
@@ -2285,14 +2297,6 @@ function App() {
         >
           <SettingsIcon size={16} />
           {update.needRefresh && <span className="update-dot" />}
-        </button>
-        <button
-          className="icon-btn toolbar-toggle"
-          onClick={() => setToolbarOpen(true)}
-          aria-label="View options"
-          aria-expanded={toolbarOpen}
-        >
-          <IconDotsVertical size={16} />
         </button>
       </div>
       </div>
@@ -2528,7 +2532,6 @@ function App() {
           </div>
         </aside>
         <main className="main">
-          <div className={`sidebar-backdrop${toolbarOpen ? " open" : ""}`} onClick={() => setToolbarOpen(false)} />
           <Toolbar
             drawerOpen={toolbarOpen}
             onCloseDrawer={() => setToolbarOpen(false)}
@@ -2538,7 +2541,7 @@ function App() {
             sidebarOpen={sidebarOpen}
             onToggleSidebar={() => setSidebarOpen((v) => !v)}
             barHidden={barHidden}
-            onShowBar={canHideBar ? toggleBar : undefined}
+            onShowBar={canHideBar && !phoneLayout ? toggleBar : undefined}
             scale={scale}
             numPages={numPages}
             pdfViewer={viewerApi?.pdfViewer}
@@ -2571,6 +2574,8 @@ function App() {
               split={split}
               paneOf={(key) => (panes.L.activeKey === key ? "L" : panes.R.activeKey === key ? "R" : null)}
               canSplit={!isNarrow}
+              barHidden={barHidden}
+              onShowBar={canHideBar && phoneLayout ? toggleBar : undefined}
               onSelect={selectFile}
               onClose={closeTab}
               onActivatePane={setActivePane}
@@ -2631,11 +2636,24 @@ function App() {
           )}
           <button
             className={`sidebar-pill${pdf && !loading ? " over-doc" : ""}`}
-            onClick={() => setSidebarOpen((v) => !v)}
+            onClick={() => {
+              setToolbarOpen(false);
+              setSidebarOpen((v) => !v);
+            }}
             aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
             aria-pressed={sidebarOpen}
           >
             <IconLayoutSidebar size={16} />
+          </button>
+          {/* Phone view options: ⋮ opens the bottom panel (Toolbar.jsx), and turns into the ✕ that closes it. */}
+          <button
+            className={`tools-pill${toolbarOpen ? " open" : ""}${pdf && !loading ? " over-doc" : ""}`}
+            onClick={() => setToolbarOpen((v) => !v)}
+            aria-label={toolbarOpen ? "Close view options" : "View options"}
+            aria-expanded={toolbarOpen}
+          >
+            <IconDotsVertical className="tp-dots" size={16} />
+            <IconX className="tp-close" size={16} />
           </button>
         </main>
       </div>

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import {
   IconChecks,
   IconCopy,
@@ -49,6 +50,24 @@ export default function ManageBar({
 }) {
   const star = useDropdown();
   const shownCount = useRolling(count);
+  // The bar floats over the bottom of the app, so the sidebar keeps its last rows clear of it by
+  // padding its bottom (App.css .sidebar) by --manage-h. That is the bar's full height from the
+  // moment it opens until it starts closing; the sidebar's padding transition does the easing.
+  const barRef = useRef(null);
+  useEffect(() => {
+    const el = barRef.current;
+    const root = document.documentElement.style;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() => root.setProperty("--manage-h", `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.setProperty("--manage-h", "0px");
+    };
+  }, []);
+  useEffect(() => {
+    if (closing) document.documentElement.style.setProperty("--manage-h", "0px");
+  }, [closing]);
   const none = count === 0;
   const pickStar = (colorId) => {
     onStar(colorId);
@@ -57,7 +76,7 @@ export default function ManageBar({
   return (
     <div className="collapse">
       <div className="collapse-inner">
-        <div className={`manage-bar${closing ? " is-closing" : ""}`}>
+        <div ref={barRef} className={`manage-bar${closing ? " is-closing" : ""}`}>
           <div className="mb-sel">
             <span className={`mb-pill${none ? " none" : ""}`}>
               {none ? "Select items" : `${shownCount} selected`}

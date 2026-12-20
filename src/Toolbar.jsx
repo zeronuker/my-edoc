@@ -436,7 +436,7 @@ function DesktopToolbar({
 }
 
 // Keep in sync with the narrow-phone breakpoint in App.css.
-const PHONE_QUERY = "(max-width: 520px)";
+const PHONE_QUERY = "(max-width: 599px)";
 
 function subscribePhone(onChange) {
   const mq = window.matchMedia(PHONE_QUERY);
@@ -462,8 +462,8 @@ function Chips({ options, value, onPick, disabled, cols }) {
   );
 }
 
-// Phone layout: the same controls as the toolbar, laid out as a right-side
-// drawer (opened from the topbar's ⋮) instead of a row of icon buttons.
+// Phone layout: the same controls as the toolbar, laid out as a
+// panel along the bottom (opened from the floating ⋮) instead of a row of icon buttons.
 function PhoneDrawer({
   onRotate,
   open,
@@ -495,15 +495,28 @@ function PhoneDrawer({
   settingsUpdateAvailable,
 }) {
   const zoomPct = useRolling(Math.round(scale * 100));
+  // Tell the floating pills how high the open panel is (App.css .page-pill bottom); 0 when shut.
+  const panelRef = useRef(null);
+  useEffect(() => {
+    const el = panelRef.current;
+    const root = document.documentElement.style;
+    if (!el || !open) {
+      root.setProperty("--tools-h", "0px");
+      return undefined;
+    }
+    const ro = new ResizeObserver(() => root.setProperty("--tools-h", `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.setProperty("--tools-h", "0px");
+    };
+  }, [open]);
   return (
-    <div className={`toolbar-drawer${open ? " open" : ""}`}>
+    <div ref={panelRef} className={`toolbar-drawer${open ? " open" : ""}`}>
       <div className="td-head">
         <div className="td-search">
           <SearchBar eventBus={eventBus} />
         </div>
-        <button className="td-close" aria-label="Close" onClick={onClose}>
-          <IconX size={16} />
-        </button>
       </div>
 
       <section>

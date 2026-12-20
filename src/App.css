@@ -69,7 +69,7 @@ body:has(.modal-backdrop, .move-picker) {
   min-height: 0;
 }
 
-/* On phones/narrow screens the wrapper is transparent (no layout effect). */
+/* Unless the bar can hide (.hideable, below) the wrapper is transparent (no layout effect). */
 .topbar-wrap {
   display: contents;
 }
@@ -95,6 +95,9 @@ body:has(.modal-backdrop, .move-picker) {
   border-radius: var(--cb-radius-sm);
   background: none;
   cursor: pointer;
+}
+@media (max-width: 599px) {
+  .ed-logotap { left: 8px; }
 }
 .ed-logotap:focus-visible {
   outline: 2px solid var(--cb-mint);
@@ -250,7 +253,7 @@ body:has(.modal-backdrop, .move-picker) {
   display: none;
 }
 
-@media (min-width: 521px) {
+@media (min-width: 600px) {
   /* The row is spread edge to edge, so its last icon always ends 8px from the
      right edge — the same place Settings does. */
   .app.is-phone .toolbar {
@@ -268,7 +271,7 @@ body:has(.modal-backdrop, .move-picker) {
   }
 }
 
-@media (min-width: 521px) and (pointer: coarse) {
+@media (min-width: 600px) and (pointer: coarse) {
   .app.is-phone .topbar-settings {
     width: 44px;
     height: 44px;
@@ -293,41 +296,32 @@ body:has(.modal-backdrop, .move-picker) {
   .toolbar .settings-toggle { transition: none; }
 }
 
-@media (min-width: 521px) {
-  /* The title bar can hide (tap its logo) on desktop and iPad, not on a phone
-     or a window under 521px, where it carries the ⋮ button. */
-  /* The wrapper switches its single grid row between 1fr and 0fr. No
-     transition: the layout changes in one step and the bar glides with
-     transform (see the barHidden layout effect in App.jsx). */
-  .app:not(.is-phone) .topbar-wrap {
-    display: grid;
-    grid-template-rows: 1fr;
-  }
-
-  .app:not(.is-phone) .topbar-wrap.collapsed {
-    grid-template-rows: 0fr;
-  }
-
-  .app:not(.is-phone) .topbar-wrap > .topbar {
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .app:not(.is-phone) .topbar-wrap.collapsed > .topbar {
-    border-bottom: none;
-  }
+/* A title bar that can hide (tap its logo; canHideBar in App.jsx) gets .hideable. The wrapper
+   switches its single grid row between 1fr and 0fr. No transition: the layout changes in one
+   step and the bar glides with transform (see the barHidden layout effect in App.jsx). */
+.topbar-wrap.hideable {
+  display: grid;
+  grid-template-rows: 1fr;
 }
 
-/* Phone-only trigger for the toolbar drawer. */
-.topbar .toolbar-toggle {
-  display: none;
+.topbar-wrap.hideable.collapsed {
+  grid-template-rows: 0fr;
+}
+
+.topbar-wrap.hideable > .topbar {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.topbar-wrap.hideable.collapsed > .topbar {
+  border-bottom: none;
 }
 
 /* Narrow phones: the topbar carries only the title. Both buttons live in the
    toolbar instead, in the desktop order: sidebar, page view, zoom group, more
    view, bookmark, annotate, reading theme, search, settings (the orders above
    already put search before zoom, so search and settings are pushed to the end). */
-@media (max-width: 520px) {
+@media (max-width: 599px) {
   .toolbar .search-wrap {
     order: 8;
   }
@@ -381,14 +375,6 @@ body:has(.modal-backdrop, .move-picker) {
   .toolbar-divider:has(+ .settings-toggle) {
     display: none;
   }
-
-  .topbar .toolbar-toggle {
-    display: inline-flex;
-    margin-left: auto;
-    margin-right: 8px;
-    width: 42px;
-    height: 42px;
-  }
 }
 
 /* No extra padding needed here — BrandBanner already carries its own
@@ -432,13 +418,14 @@ body:has(.modal-backdrop, .move-picker) {
        its buttons would still take keyboard focus: hide it once it has slid
        out (the same way the toolbar drawer does). */
     visibility: hidden;
-    transition: transform var(--ed-dur, 200ms) ease, visibility 0s linear var(--ed-dur, 200ms);
+    transition: transform var(--ed-dur, 200ms) ease, visibility 0s linear var(--ed-dur, 200ms),
+      padding-bottom var(--ed-dur, 200ms) var(--cb-ease);
   }
 
   .sidebar.open {
     transform: translateX(0);
     visibility: visible;
-    transition: transform var(--ed-dur, 200ms) ease, visibility 0s;
+    transition: transform var(--ed-dur, 200ms) ease, visibility 0s, padding-bottom var(--ed-dur, 200ms) var(--cb-ease);
   }
 }
 
@@ -453,6 +440,7 @@ body:has(.modal-backdrop, .move-picker) {
   background: var(--cb-surface-1);
   border-right: 1px solid var(--cb-line);
   padding: 8px;
+  padding-bottom: calc(8px + var(--manage-h, 0px)); /* room for the floating Manage bar */
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -464,6 +452,10 @@ body:has(.modal-backdrop, .move-picker) {
    slide transition and avoids losing the TreeView's expanded-folder
    state. */
 @media (min-width: 881px) {
+  .sidebar {
+    transition: padding-bottom var(--ed-dur, 200ms) var(--cb-ease);
+  }
+
   .sidebar:not(.open) {
     width: 0;
     padding-left: 0;
@@ -770,7 +762,7 @@ body:has(.modal-backdrop, .move-picker) {
   /* On a phone the toolbar wraps, so these buttons can land anywhere (left,
      middle or right) and the right-anchored menu spills off the left edge.
      Anchor the menu to the toolbar instead: below it, 8px from the left. */
-  @media (max-width: 520px) {
+  @media (max-width: 599px) {
     .annotate.dropdown,
     .reading-theme.dropdown {
       position: static;
@@ -1235,10 +1227,13 @@ body:has(.modal-backdrop, .move-picker) {
    env(safe-area-inset-bottom) clears the home-gesture bar on notched
    phones. */
 .page-pill,
-.sidebar-pill {
+.sidebar-pill,
+.tools-pill {
   position: absolute;
   left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  /* --tools-h is the open phone tools panel's height (0 when it is shut): the pills ride up above it. */
+  bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--tools-h, 0px)));
+  transition: bottom var(--ed-dur, 200ms) var(--cb-ease-in);
   transform: translateX(-50%);
   z-index: 2;
   display: flex;
@@ -1253,9 +1248,11 @@ body:has(.modal-backdrop, .move-picker) {
   box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.45);
 }
 
-/* Phone-only floating sidebar toggle, bottom-left in the page pill's style:
-   solid on the empty screen, translucent like the pill once a doc is open. */
-.sidebar-pill {
+/* Phone-only floating toggles in the page pill's style, solid on the empty screen and
+   translucent like the pill once a doc is open: the sidebar's bottom-left, the view
+   options (⋮, a ✕ while the tools panel is open) bottom-right. */
+.sidebar-pill,
+.tools-pill {
   display: none;
   left: 16px;
   transform: none;
@@ -1268,45 +1265,68 @@ body:has(.modal-backdrop, .move-picker) {
   cursor: pointer;
 }
 
-.sidebar-pill:not(.over-doc) {
+.tools-pill {
+  left: auto;
+  right: 16px;
+}
+
+.sidebar-pill:not(.over-doc),
+.tools-pill:not(.over-doc) {
   background: var(--cb-surface-2);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
-@media (max-width: 520px) {
-  .sidebar-pill {
+@media (max-width: 599px) {
+  .sidebar-pill,
+  .tools-pill {
     display: inline-flex;
   }
 }
 
-/* Phone toolbar: right-side drawer, same slide + backdrop as the sidebar (the
-   backdrop reuses .sidebar-backdrop). Only rendered at <=520px (Toolbar.jsx). */
+/* ⋮ and ✕ share the button; the open one fades and turns in. */
+.tools-pill svg {
+  position: absolute;
+  transition: opacity var(--ed-dur, 180ms) var(--cb-ease), transform var(--ed-dur, 180ms) var(--cb-ease);
+}
+.tools-pill .tp-close,
+.tools-pill.open .tp-dots {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+.tools-pill.open .tp-close {
+  opacity: 1;
+  transform: none;
+}
+
+/* Phone toolbar: a panel along the bottom of the screen, like the Manage bar. It floats over the
+   page (the document never shrinks) with no dimming backdrop, so a reading theme or zoom change
+   can be seen as it is made; the ⋮ / ✕ button closes it and the floating pills ride up above it.
+   Only rendered at <=599px (Toolbar.jsx). */
 .toolbar-drawer {
   position: fixed;
-  top: 0;
-  bottom: 0;
+  left: 0;
   right: 0;
-  width: 85vw;
-  max-width: 304px;
+  bottom: 0;
+  max-height: min(60dvh, 520px);
   z-index: 50;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 8px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   background: var(--cb-surface-1);
-  border-left: 1px solid var(--cb-line);
+  border-top: 2px solid var(--cb-mint);
   color: var(--cb-ink-2);
   font-family: var(--cb-font-mono);
   font-size: calc(12px * var(--ed-fs, 1));
-  transform: translateX(100%);
+  transform: translateY(100%);
   visibility: hidden;
   transition: transform var(--ed-dur, 200ms) ease, visibility 0s linear var(--ed-dur, 200ms);
 }
 
 .toolbar-drawer.open {
-  transform: translateX(0);
+  transform: translateY(0);
   visibility: visible;
   transition: transform var(--ed-dur, 200ms) ease, visibility 0s;
 }
@@ -1351,8 +1371,7 @@ body:has(.modal-backdrop, .move-picker) {
   outline: none;
 }
 
-.td-search .search-bar button,
-.td-close {
+.td-search .search-bar button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1361,14 +1380,6 @@ body:has(.modal-backdrop, .move-picker) {
   color: inherit;
   cursor: pointer;
   padding: 0;
-}
-
-.td-close {
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--cb-line-2);
-  border-radius: var(--cb-radius-sm);
 }
 
 .td-label {
@@ -2901,6 +2912,22 @@ html[data-kb] .modal-dialog .cf-l4 {
   font-size: calc(12px * var(--ed-fs, 1));
 }
 
+/* The mini logo that restores a hidden title bar (phone layout), pinned at the far left of the
+   tab row; sized to sit inside the tab bar's height. */
+.tab-bar .ed-rowmark-slot {
+  --ed-rowbtn: 28px;
+  --ed-rowscale: 0.4375;
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  align-self: center;
+  margin-right: 0;
+  background: var(--cb-surface-1);
+}
+.tab-bar .ed-rowmark {
+  margin-left: 8px;
+}
+
 /* Split view toggle: pinned at the far left of the tab row. */
 .tab-split {
   position: sticky;
@@ -3013,7 +3040,7 @@ html[data-kb] .modal-dialog .cf-l4 {
 }
 
 /* Phones keep these actions in the toolbar drawer. */
-@media (max-width: 520px) {
+@media (max-width: 599px) {
   .doc-tab-menu {
     display: none;
   }
@@ -3177,6 +3204,7 @@ html[data-kb] .modal-dialog .cf-l4 {
 .app.is-presenting .panes.is-split .pane:not(.is-active),
 .app.is-presenting .toolbar-drawer,
 .app.is-presenting .sidebar-pill,
+.app.is-presenting .tools-pill,
 .app.is-presenting .page-pill,
 .app.is-presenting .error-banner,
 .app.is-presenting .back-to-results-banner {
@@ -3539,7 +3567,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   /* Resting opacity is 0.3 (1 on hover), so these only name one end. */
   .presentation-exit { animation: ed-fade-from var(--ed-dur, 180ms) var(--cb-ease) backwards; }
   .presentation-exit.is-closing { animation: ed-fade-to var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
-  .sidebar-pill { animation: cb-rise var(--ed-dur, 180ms) var(--cb-ease) backwards; }
+  .sidebar-pill, .tools-pill { animation: cb-rise var(--ed-dur, 180ms) var(--cb-ease) backwards; }
   /* Presentation mode: the page fades up on black; leaving it, the bars fade back in
      (they were display:none, so their animation plays again when they return) */
   .app.is-presenting .pdf-viewer-container { animation: ed-fade-from calc(var(--ed-dur, 180ms) * 2) var(--cb-ease) backwards; }
@@ -3832,7 +3860,7 @@ html[data-kb] .modal-dialog .cf-l4 {
    .collapse is the shared grow / shrink wrapper (ManageBar.jsx). */
 .collapse { display: grid; grid-template-rows: 1fr; flex-shrink: 0; }
 .collapse-inner { min-height: 0; overflow: hidden; }
-.add-fab.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.add-fab.is-hidden { opacity: 0; transform: scale(0.6); visibility: hidden; pointer-events: none; }
 @keyframes ed-collapse-in  { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
 @keyframes ed-collapse-out { from { grid-template-rows: 1fr; } to { grid-template-rows: 0fr; } }
 @keyframes ed-tick-in  { from { opacity: 0; } }
@@ -3847,8 +3875,10 @@ html[data-kb] .modal-dialog .cf-l4 {
   .collapse.is-closing { animation: ed-collapse-out var(--ed-dur, 260ms) var(--cb-ease-in) forwards; pointer-events: none; }
   .tree-select-box { animation: ed-tick-in var(--ed-dur, 180ms) var(--cb-ease) backwards; }
   .tree-view.manage-closing .tree-select-box { animation: ed-tick-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
-  .add-fab { transition: opacity var(--ed-dur, 180ms) ease, visibility 0s; }
-  .add-fab.is-hidden { transition: opacity var(--ed-dur, 180ms) ease, visibility 0s linear var(--ed-dur, 180ms); }
+  /* Rises in when the Folders tab (or the app) shows it, scales and fades away for Manage mode; the
+     sidebar's bottom padding eases at the same time, so it also glides rather than jumps. */
+  .add-fab { animation: cb-rise var(--ed-dur, 180ms) var(--cb-ease) backwards; transition: opacity var(--ed-dur, 180ms) var(--cb-ease), transform var(--ed-dur, 180ms) var(--cb-ease), visibility 0s; }
+  .add-fab.is-hidden { transition: opacity var(--ed-dur, 180ms) var(--cb-ease-in), transform var(--ed-dur, 180ms) var(--cb-ease-in), visibility 0s linear var(--ed-dur, 180ms); }
   .manage-row-label { animation: ed-fade var(--ed-dur, 180ms) ease backwards; }
   .sort-menu-list { animation: ed-drop var(--ed-dur, 180ms) var(--cb-ease) both; }
   .sort-menu-list.is-closing { animation: ed-drop-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
@@ -3900,7 +3930,18 @@ html[data-kb] .modal-dialog .cf-l4 {
    see TreeView.jsx), laid out as one wrapping row. */
 /* Manage bar: full width at the bottom of the app (portalled into .manage-slot,
    see TreeView.jsx and ManageBar.jsx). The popover must escape the grow wrapper. */
-.manage-slot { flex-shrink: 0; position: relative; z-index: 5; }
+/* It floats over the bottom of the app instead of taking height from it, so the
+   document never shrinks when Manage mode opens. z-index 55 is above the phone
+   sidebar drawer (50) and its backdrop (40), which would otherwise bury it. The
+   sidebar keeps its last rows reachable with --manage-h (set from the bar's
+   height in ManageBar.jsx) and eases its bottom padding to follow it. */
+.manage-slot {
+  position: fixed;
+  left: env(safe-area-inset-left);
+  right: env(safe-area-inset-right);
+  bottom: 0;
+  z-index: 55;
+}
 .manage-slot .collapse-inner { overflow: visible; }
 .manage-bar {
   display: flex;

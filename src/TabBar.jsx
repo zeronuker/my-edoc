@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { IconX, IconDotsVertical,IconInfoCircle, IconColumns2, IconPresentation } from "@tabler/icons-react";
 import { useDropdown } from "./useDropdown.js";
 import { animDurationMs } from "./useTransitionAnim.js";
+import BrandBanner from "@brand/BrandBanner";
 
 // The ⋯ on a tab that is on screen: actions for that file. It is drawn into
 // <body>, positioned from its button — the tab strip scrolls sideways and would
@@ -97,6 +98,8 @@ export default function TabBar({
   onShowInfo,
   onToggleSplit,
   onStartPresentation,
+  barHidden,
+  onShowBar,
 }) {
   const activeRef = useRef(null);
   const barRef = useRef(null);
@@ -143,6 +146,9 @@ export default function TabBar({
     const ro = new ResizeObserver(measure);
     ro.observe(bar);
     bar.querySelectorAll(".doc-tab").forEach((t) => ro.observe(t));
+    // The mini logo opening or closing shifts every tab sideways without resizing it.
+    const mark = bar.querySelector(".ed-rowmark-slot");
+    if (mark) ro.observe(mark);
     return () => ro.disconnect();
   }, [activeKey, tabs, leaving]);
 
@@ -162,6 +168,15 @@ export default function TabBar({
           aria-hidden="true"
           style={{ width: ind.width, transform: `translateX(${ind.left}px)` }}
         />
+      )}
+      {onShowBar && (
+        <span className={`ed-rowmark-slot${barHidden ? " open" : ""}`} inert={!barHidden}>
+          <button type="button" className="ed-rowmark" onClick={onShowBar} aria-label="Show title bar" title="Show title bar">
+            <span className="ed-rowmark-clip" aria-hidden="true">
+              <BrandBanner subtitle="eDoc" />
+            </span>
+          </button>
+        </span>
       )}
       {canSplit && (
         <button
