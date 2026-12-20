@@ -176,6 +176,29 @@ function App() {
   // Phone starts with the drawer closed; iPad and desktop start with the
   // sidebar expanded, regardless of window width.
   const [sidebarOpen, setSidebarOpen] = useState(() => !IS_MOBILE);
+  // Title bar hide: tap the logo, and the logo reappears in the toolbar row to bring it back. The choice is saved
+  // per device. It only applies on desktop and iPad at 521px and wider: on a phone or a narrow window the title
+  // bar carries the ⋮ button, so it never hides there.
+  const [barPref, setBarPref] = useState(() => {
+    try { return localStorage.getItem("ed_titlebar_hidden") === "1"; } catch { return false; }
+  });
+  const [barRoom, setBarRoom] = useState(() => window.matchMedia("(min-width: 521px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 521px)");
+    const onChange = () => setBarRoom(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  useEffect(() => {
+    try {
+      if (barPref) localStorage.setItem("ed_titlebar_hidden", "1");
+      else localStorage.removeItem("ed_titlebar_hidden");
+    } catch { /* storage blocked */ }
+  }, [barPref]);
+  const canHideBar = !IS_MOBILE && barRoom;
+  const barHidden = barPref && canHideBar;
+  const barAnimRef = useRef(false); // set by a tap, so only a tap (not a resize) plays the slide
+  const toggleBar = () => { barAnimRef.current = true; setBarPref((v) => !v); };
   // Narrow phones only (CSS-gated): the toolbar becomes a right-side drawer.
   const [toolbarOpen, setToolbarOpen] = useState(false);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
@@ -464,14 +487,14 @@ function App() {
     else document.documentElement.dataset.accent = settings.accent;
   }, [settings.accent]);
 
-  // Sidebar / top bar open and close ("slide a cover"). On desktop the layout
-  // changes in ONE step (the PDF area resizes once, so it never re-lays out
-  // mid-animation — that was the jitter), and the bars then glide using
+  // Sidebar and title bar open and close ("slide a cover"), each on its own. The
+  // layout changes in ONE step (the PDF area resizes once, so it never re-lays
+  // out mid-animation: that was the jitter), and the bars then glide using
   // transform only, which runs on the compositor:
-  //  - opening: the real sidebar / top bar slide in from the edge;
-  //  - closing: copies of them (the originals are already gone from the
-  //    layout) slide out over the content, then are removed.
-  // The top bar's height is remembered while it is visible, since it reads 0
+  //  - opening: the real sidebar / title bar slides in from the edge;
+  //  - closing: a copy of it (the original is already gone from the layout)
+  //    slides out over the content, then is removed.
+  // The title bar's height is remembered while it is visible, since it reads 0
   // once collapsed.
   const topbarRef = useRef(null);
   const topbarHeightRef = useRef(0);
@@ -485,6 +508,20 @@ function App() {
     return () => ro.disconnect();
   }, []);
 
+  const slideOpts = () => ({ duration: animDurationMs(), easing: "cubic-bezier(.4, 0, .2, 1)" });
+  // The reading panel keeps its final layout and slides from where it used to
+  // sit (transform only, so pdf.js doesn't re-layout mid-animation). The row
+  // clips meanwhile so the offset panel can't spawn page scrollbars.
+  const slideMain = (main, row, dx, opts, undo) => {
+    const a = main.animate([{ transform: `translate(${dx}px, 0)` }, { transform: "none" }], opts);
+    row.style.overflow = "clip";
+    // cancel/finish events fire async: a newer slide may already own the clip.
+    const unclip = () => { if (!main.getAnimations().length) row.style.overflow = ""; };
+    a.onfinish = unclip;
+    a.oncancel = unclip;
+    undo.push(() => a.cancel());
+  };
+
   const sidebarMountedRef = useRef(false);
   useLayoutEffect(() => {
     if (!sidebarMountedRef.current) {
@@ -495,53 +532,72 @@ function App() {
     const ms = animDurationMs();
     if (!app || !ms || !window.matchMedia("(min-width: 881px)").matches) return undefined;
     const sidebar = app.querySelector(".sidebar");
-    const topbar = app.querySelector(".topbar");
     const row = app.querySelector(".app-row");
     const main = app.querySelector(".main");
-    if (!sidebar || !topbar || !row || !main) return undefined;
+    if (!sidebar || !row || !main) return undefined;
 
-    const opts = { duration: ms, easing: "cubic-bezier(.4, 0, .2, 1)" };
+    const opts = slideOpts();
     const undo = [];
-    // The reading panel keeps its final layout and slides from where it used
-    // to sit (transform only, so pdf.js doesn't re-layout mid-animation). The
-    // row clips meanwhile so the offset panel can't spawn page scrollbars.
-    const slideMain = (dx, dy) => {
-      const a = main.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], opts);
-      row.style.overflow = "clip";
-      // cancel/finish events fire async: a newer slide may already own the clip.
-      const unclip = () => { if (!main.getAnimations().length) row.style.overflow = ""; };
-      a.onfinish = unclip;
-      a.oncancel = unclip;
-      undo.push(() => a.cancel());
-    };
     if (sidebarOpen) {
-      slideMain(-sidebar.offsetWidth, -topbarHeightRef.current);
+      slideMain(main, row, -sidebar.offsetWidth, opts, undo);
       const a1 = sidebar.animate([{ transform: "translateX(-100%)" }, { transform: "none" }], opts);
-      const a2 = topbar.animate([{ transform: "translateY(-100%)" }, { transform: "none" }], opts);
-      undo.push(() => { a1.cancel(); a2.cancel(); });
+      undo.push(() => a1.cancel());
     } else {
-      const h = topbarHeightRef.current;
-      // The row now starts where the top bar used to, so the old sidebar sat
-      // h below it and the old top bar sat at the row's top.
       const r = row.getBoundingClientRect();
       const sc = sidebar.cloneNode(true);
       sc.classList.add("open", "slide-ghost");
       sc.setAttribute("aria-hidden", "true");
-      Object.assign(sc.style, { left: `${r.left}px`, top: `${r.top + h}px`, height: `${r.height - h}px` });
+      Object.assign(sc.style, { left: `${r.left}px`, top: `${r.top}px`, height: `${r.height}px` });
+      document.body.append(sc);
+      slideMain(main, row, sc.offsetWidth, opts, undo);
+      const a1 = sc.animate([{ transform: "none" }, { transform: "translateX(-100%)" }], { ...opts, fill: "forwards" });
+      a1.onfinish = () => sc.remove();
+      undo.push(() => { a1.cancel(); sc.remove(); });
+    }
+    return () => undo.forEach((f) => f());
+  }, [sidebarOpen]);
+
+  // Title bar: the whole row (sidebar and reading panel) moves with the bar's
+  // edge, so nothing jumps. Plays only after a tap (barAnimRef), not on load
+  // or when a resize changes whether the bar can hide.
+  useLayoutEffect(() => {
+    if (!barAnimRef.current) return undefined;
+    barAnimRef.current = false;
+    const app = appRef.current;
+    const ms = animDurationMs();
+    const topbar = app?.querySelector(".topbar");
+    const row = app?.querySelector(".app-row");
+    const h = topbarHeightRef.current || topbar?.offsetHeight || 0;
+    if (!app || !ms || !topbar || !row || !h) return undefined;
+
+    const opts = slideOpts();
+    const undo = [];
+    app.style.overflow = "clip"; // the shifted row would otherwise stick out of the page
+    const unclip = () => { if (!row.getAnimations().length) app.style.overflow = ""; };
+    undo.push(unclip);
+    if (barHidden) {
+      // The row now starts where the bar used to, so the old bar sat at its top.
+      const r = row.getBoundingClientRect();
       const tc = topbar.cloneNode(true);
       tc.classList.add("slide-ghost");
       tc.setAttribute("aria-hidden", "true");
       Object.assign(tc.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${h}px` });
-      document.body.append(sc, tc);
-      slideMain(sc.offsetWidth, h);
-      const a1 = sc.animate([{ transform: "none" }, { transform: "translateX(-100%)" }], { ...opts, fill: "forwards" });
-      const a2 = tc.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { ...opts, fill: "forwards" });
-      a1.onfinish = () => sc.remove();
-      a2.onfinish = () => tc.remove();
-      undo.push(() => { a1.cancel(); a2.cancel(); sc.remove(); tc.remove(); });
+      document.body.append(tc);
+      const a1 = tc.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { ...opts, fill: "forwards" });
+      const a2 = row.animate([{ transform: `translateY(${h}px)` }, { transform: "none" }], opts);
+      a1.onfinish = () => tc.remove();
+      a2.onfinish = unclip;
+      a2.oncancel = unclip;
+      undo.push(() => { a1.cancel(); a2.cancel(); tc.remove(); });
+    } else {
+      const a1 = topbar.animate([{ transform: "translateY(-100%)" }, { transform: "none" }], opts);
+      const a2 = row.animate([{ transform: `translateY(${-h}px)` }, { transform: "none" }], opts);
+      a2.onfinish = unclip;
+      a2.oncancel = unclip;
+      undo.push(() => { a1.cancel(); a2.cancel(); });
     }
     return () => undo.forEach((f) => f());
-  }, [sidebarOpen]);
+  }, [barHidden]);
 
   // Animation speed for every transition (sidebar tabs, dialogs, sidebar
   // slide). 0ms when animations are off, so everything becomes instant.
@@ -2214,17 +2270,12 @@ function App() {
           onClose={() => setRenameRequest(null)}
         />
       )}
-      <div className={`topbar-wrap${sidebarOpen ? "" : " collapsed"}`}>
-      <div ref={topbarRef} className="topbar">
-        <button
-          className="icon-btn sidebar-toggle"
-          onClick={() => setSidebarOpen((v) => !v)}
-          aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
-          aria-pressed={sidebarOpen}
-        >
-          <IconLayoutSidebar size={16} />
-        </button>
+      <div className={`topbar-wrap${barHidden ? " collapsed" : ""}`}>
+      <div ref={topbarRef} className="topbar" inert={barHidden}>
         <BrandBanner subtitle="eDoc" />
+        {canHideBar && (
+          <button type="button" className="ed-logotap" onClick={toggleBar} aria-label="Hide title bar" title="Hide title bar" />
+        )}
         {/* Only shown on a phone that gets the toolbar row (wider than the
             ⋮ panel's breakpoint): the row is too full there, see App.css. */}
         <button
@@ -2486,6 +2537,8 @@ function App() {
             setViewMode={setViewMode}
             sidebarOpen={sidebarOpen}
             onToggleSidebar={() => setSidebarOpen((v) => !v)}
+            barHidden={barHidden}
+            onShowBar={canHideBar ? toggleBar : undefined}
             scale={scale}
             numPages={numPages}
             pdfViewer={viewerApi?.pdfViewer}

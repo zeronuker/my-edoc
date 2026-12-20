@@ -75,10 +75,86 @@ body:has(.modal-backdrop, .move-picker) {
 }
 
 .topbar {
+  position: relative; /* anchors the logo tap target (.ed-logotap) */
   display: flex;
   align-items: center;
   background: var(--cb-surface-1);
   border-bottom: 1px solid var(--cb-line);
+}
+
+/* Tap target over the logo mark in the title bar: hides the bar (desktop and
+   iPad only; see canHideBar in App.jsx). The banner has 20px side padding. */
+.ed-logotap {
+  position: absolute;
+  left: 20px;
+  top: 1px;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cb-radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.ed-logotap:focus-visible {
+  outline: 2px solid var(--cb-mint);
+  outline-offset: -2px;
+}
+
+/* The same logo mark, small, at the left of the toolbar row while the title
+   bar is hidden: tap it to bring the bar back. The slot slides open and shut;
+   the negative margin cancels the toolbar's 12px gap while it is shut. */
+.ed-rowmark-slot {
+  --ed-rowbtn: 32px;
+  --ed-rowscale: 0.5;
+  display: flex;
+  flex-shrink: 0;
+  overflow: hidden;
+  max-width: 0;
+  margin-right: -12px;
+  opacity: 0;
+  visibility: hidden;
+  transition: max-width var(--ed-dur, 180ms) var(--cb-ease), margin-right var(--ed-dur, 180ms) var(--cb-ease),
+    opacity var(--ed-dur, 180ms) var(--cb-ease), visibility 0s linear var(--ed-dur, 180ms);
+}
+.ed-rowmark-slot.open {
+  max-width: calc(var(--ed-rowbtn) + 8px);
+  margin-right: 0;
+  opacity: 1;
+  visibility: visible;
+  overflow: visible;
+  transition: max-width var(--ed-dur, 180ms) var(--cb-ease), margin-right var(--ed-dur, 180ms) var(--cb-ease),
+    opacity var(--ed-dur, 180ms) var(--cb-ease), visibility 0s;
+}
+@media (pointer: coarse) {
+  .ed-rowmark-slot { --ed-rowbtn: 44px; --ed-rowscale: 0.6875; }
+}
+.ed-rowmark {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cb-radius-sm);
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ed-rowmark:focus-visible {
+  outline: 2px solid var(--cb-mint);
+  outline-offset: 2px;
+}
+.ed-rowmark-clip {
+  display: block;
+  position: relative;
+  width: var(--ed-rowbtn);
+  height: var(--ed-rowbtn);
+  overflow: hidden;
+}
+.ed-rowmark-clip > .cb-banner {
+  left: calc(-20px * var(--ed-rowscale));
+  top: calc(-1px * var(--ed-rowscale));
+  transform: scale(var(--ed-rowscale));
+  transform-origin: 0 0;
+  pointer-events: none;
 }
 
 .cb-banner {
@@ -152,16 +228,9 @@ body:has(.modal-backdrop, .move-picker) {
   display: none;
 }
 
-/* The sidebar toggle lives in the topbar on mobile and in the toolbar on
-   desktop — one copy per breakpoint, each hidden where it doesn't belong.
-   Its divider follows the same rule so a lone divider doesn't show up
-   next to the hidden copy. */
+/* The sidebar toggle lives only in the toolbar row, at every width. */
 .toolbar .sidebar-toggle {
-  display: none;
-}
-
-.toolbar .sidebar-toggle + .toolbar-divider {
-  display: none;
+  display: inline-flex;
 }
 
 /* Settings lives only in the toolbar row, at every width. It is 32px like the
@@ -224,61 +293,29 @@ body:has(.modal-backdrop, .move-picker) {
   .toolbar .settings-toggle { transition: none; }
 }
 
-@media (min-width: 881px) {
-  .topbar .sidebar-toggle {
-    display: none;
-  }
-
-  .toolbar .sidebar-toggle {
-    display: inline-flex;
-  }
-
-  .toolbar .sidebar-toggle + .toolbar-divider {
-    display: block;
-  }
-
-  /* Collapses along with the sidebar so the same toolbar button hides
-     both at once — desktop only; the topbar is the mobile sidebar drawer's
-     only entry point, so it must stay put there. */
+@media (min-width: 521px) {
+  /* The title bar can hide (tap its logo) on desktop and iPad, not on a phone
+     or a window under 521px, where it carries the ⋮ button. */
   /* The wrapper switches its single grid row between 1fr and 0fr. No
-     transition: the layout changes in one step and the bars glide with
-     transform (see the sidebarOpen layout effect in App.jsx). */
-  .topbar-wrap {
+     transition: the layout changes in one step and the bar glides with
+     transform (see the barHidden layout effect in App.jsx). */
+  .app:not(.is-phone) .topbar-wrap {
     display: grid;
     grid-template-rows: 1fr;
   }
 
-  .topbar-wrap.collapsed {
+  .app:not(.is-phone) .topbar-wrap.collapsed {
     grid-template-rows: 0fr;
   }
 
-  .topbar-wrap > .topbar {
+  .app:not(.is-phone) .topbar-wrap > .topbar {
     min-height: 0;
     overflow: hidden;
   }
 
-  .topbar-wrap.collapsed > .topbar {
+  .app:not(.is-phone) .topbar-wrap.collapsed > .topbar {
     border-bottom: none;
   }
-}
-
-/* Phone specifically (real UA check, .is-phone from IS_MOBILE — see
-   App.jsx), not just narrow width: an iPad in portrait is also under
-   880px but keeps the topbar copy as-is. On a phone the toolbar row
-   already has more headroom than the topbar does, so the sidebar toggle
-   moves there instead — same treatment as desktop above, just gated by
-   device type rather than viewport width. Settings stays in the topbar
-   either way, unlike on desktop. */
-.app.is-phone .topbar .sidebar-toggle {
-  display: none;
-}
-
-.app.is-phone .toolbar .sidebar-toggle {
-  display: inline-flex;
-}
-
-.app.is-phone .toolbar .sidebar-toggle + .toolbar-divider {
-  display: block;
 }
 
 /* Phone-only trigger for the toolbar drawer. */
@@ -322,10 +359,6 @@ body:has(.modal-backdrop, .move-picker) {
 
   .toolbar .zoom {
     gap: 8px;
-  }
-
-  .topbar .sidebar-toggle {
-    display: none;
   }
 
   .topbar {

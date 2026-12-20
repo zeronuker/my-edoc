@@ -22,6 +22,7 @@ import {
   IconMinimize,
 } from "@tabler/icons-react";
 import SettingsIcon from "@brand/SettingsIcon";
+import BrandBanner from "@brand/BrandBanner";
 import SearchBar from "./SearchBar.jsx";
 import { MIN_SCALE, MAX_SCALE } from "./viewerConstants.js";
 import Slider from "./Slider.jsx";
@@ -61,6 +62,8 @@ function DesktopToolbar({
   eventBus,
   sidebarOpen,
   onToggleSidebar,
+  barHidden,
+  onShowBar,
   readingTheme,
   onChangeReadingTheme,
   readingBrightness,
@@ -127,6 +130,15 @@ function DesktopToolbar({
 
   return (
     <div className="toolbar">
+      {/* While the title bar is hidden its logo lives here: tap it to bring the bar back.
+          Always mounted so it can slide in and out (App.css .ed-rowmark-slot). */}
+      {onShowBar && (
+        <span className={`ed-rowmark-slot${barHidden ? " open" : ""}`} inert={!barHidden}>
+          <button type="button" className="ed-rowmark" onClick={onShowBar} aria-label="Show title bar" title="Show title bar">
+            <span className="ed-rowmark-clip" aria-hidden="true"><BrandBanner subtitle="eDoc" /></span>
+          </button>
+        </span>
+      )}
       <button
         className="icon-btn sidebar-toggle"
         onClick={onToggleSidebar}
