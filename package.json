@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "brand:fonts": "node brand-kit/scripts/download-fonts.mjs",
     "brand:icons": "node brand-kit/scripts/generate-brand-icons.mjs",
+    "check:brand": "node brand-kit/scripts/check-brand.mjs",
     "check:fit": "node scripts/check-fit.mjs"
   },
   "dependencies": {
