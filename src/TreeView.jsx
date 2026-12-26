@@ -79,6 +79,11 @@ function TreeLabel({ name }) {
     if (!el) return;
 
     function fit() {
+      // A closed sidebar has no width to fit to: keep the last fitted text, so it opens complete.
+      if (el.closest(".sidebar")?.offsetWidth === 0) {
+        el.textContent ||= name;
+        return;
+      }
       el.textContent = name;
       const lineHeight = parseFloat(getComputedStyle(el).lineHeight) || 16;
       const maxHeight = lineHeight * 2 + 1;

@@ -330,6 +330,7 @@ export const CHANGELOG = [
       'FIX: Small phones, sideways phones and large text: buttons, menus and windows stay whole and on screen.',
       'FIX: Sidebar tab names wrap to a second row instead of being cut off.',
       'FIX: The Manage bar no longer shows during presentation mode.',
+      'FIX: File and folder names are complete as the sidebar opens, instead of filling in afterwards.',
     ],
   },
 ]
