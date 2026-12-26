@@ -2313,7 +2313,7 @@ function App() {
       <div ref={topbarRef} className="topbar" inert={barHidden}>
         <BrandBanner subtitle="eDoc" />
         {canHideBar && (
-          <button type="button" className="ed-logotap" onClick={toggleBar} aria-label="Hide title bar" title="Hide title bar" />
+          <button type="button" className="ed-logotap" onClick={toggleBar} aria-label="Hide title bar" data-tip="Hide title bar" />
         )}
         {/* Only shown on a phone that gets the toolbar row (wider than the
             ⋮ panel's breakpoint): the row is too full there, see App.css. */}

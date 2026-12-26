@@ -32,7 +32,7 @@ function OutlineNode({ item, path, linkService, onNavigate, onOpenLink, expanded
             aria-expanded={isExpanded}
             onClick={() => onToggle(path)}
           >
-            {isExpanded ? "▾" : "▸"}
+            <span className={`tree-arrow${isExpanded ? " open" : ""}`}>{"\u25B6\uFE0E"}</span>
           </button>
         ) : (
           <span className="outline-chevron" aria-hidden="true" />

@@ -181,7 +181,7 @@ export default function TabBar({
       )}
       {onShowBar && (
         <span className={`ed-rowmark-slot${barHidden ? " open" : ""}`} inert={!barHidden}>
-          <button type="button" className="ed-rowmark" onClick={onShowBar} aria-label="Show title bar" title="Show title bar">
+          <button type="button" className="ed-rowmark" onClick={onShowBar} aria-label="Show title bar" data-tip="Show title bar">
             <span className="ed-rowmark-clip" aria-hidden="true">
               <BrandBanner subtitle="eDoc" />
             </span>

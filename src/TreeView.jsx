@@ -194,6 +194,7 @@ function Node({
         {depth > 0 && <TreeRail ancestorsLast={ancestorsLast} isLast={isLast} />}
         <FolderIcon />
         <TreeLabel name={node.name} />
+        <span className={`tree-arrow${isOpen ? " open" : ""}`} aria-hidden="true">{"\u25B6\uFE0E"}</span>
         {newChip}
         {selectBox}
       </div>

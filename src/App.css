@@ -294,7 +294,7 @@ body:has(.modal-backdrop, .move-picker) {
 /* Colours, hover, press and update dot match superapp's settings button. */
 .toolbar .settings-toggle {
   color: var(--cb-ink-dim);
-  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.15s;
+  transition: border-color var(--ed-hover) ease, color var(--ed-hover) ease, background var(--ed-hover) ease, transform var(--ed-hover) ease;
 }
 .toolbar .settings-toggle:hover {
   border-color: var(--cb-blue);
@@ -1606,7 +1606,7 @@ body:has(.modal-backdrop, .move-picker) {
 }
 
 .empty-illustration-subtext {
-  font-family: var(--cb-font-mono);
+  font-family: var(--cb-font-body);
   font-size: calc(12px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
 }
@@ -2445,7 +2445,7 @@ body:has(.modal-backdrop, .move-picker) {
 }
 
 .rotate-bar .rotate-range { width: 200px; flex: none; margin: 0; }
-.rotate-count { order: 1; margin-left: auto; font-size: 12px; color: var(--cb-ink-dim); }
+.rotate-count { order: 1; margin-left: auto; font-size: calc(12px * var(--ed-fs, 1)); color: var(--cb-ink-dim); }
 .rotate-break { order: 2; flex-basis: 100%; height: 0; }
 .rotate-bar .cb-btn { flex: none; }
 .rotate-bar .rotate-range, .rotate-bar > .cb-btn:nth-of-type(-n+2) { order: 0; }
@@ -2457,7 +2457,7 @@ body:has(.modal-backdrop, .move-picker) {
   .rotate-long { display: none; }
   .rotate-bar { gap: 6px; }
   .rotate-bar .cb-btn, .rotate-foot .cb-btn { padding-left: 10px; padding-right: 10px; }
-  .rotate-count { font-size: 11px; }
+  .rotate-count { font-size: calc(11px * var(--ed-fs, 1)); }
   .rotate-foot { gap: 6px; padding-left: 12px; padding-right: 12px; }
   .rotate-foot .cb-btn svg { display: none; }
 }
@@ -2513,7 +2513,7 @@ body:has(.modal-backdrop, .move-picker) {
 .rotate-thumb-frame canvas {
   display: block;
   background: #fff;
-  transition: transform 0.2s ease;
+  transition: transform var(--ed-dur, 200ms) ease;
 }
 
 .rotate-thumb-tick {
@@ -2712,7 +2712,7 @@ body:has(.modal-backdrop, .move-picker) {
 html[data-kb] .modal-dialog {
   top: var(--kb-mid);
   max-height: calc(var(--kb-h) - 24px);
-  transition: top 0.15s ease;
+  transition: top var(--ed-hover) ease;
 }
 html[data-kb] .modal-dialog .cf-l4 {
   max-height: calc(var(--kb-h) - 24px);
@@ -3301,7 +3301,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   color: var(--cb-ink);
   cursor: pointer;
   opacity: 0.3;
-  transition: opacity 0.15s;
+  transition: opacity var(--ed-hover) ease;
 }
 
 .presentation-exit:hover,
@@ -4112,4 +4112,42 @@ html[data-kb] .modal-dialog .cf-l4 {
 /* Nothing but the page while presenting, the Manage bar included. */
 .app.is-presenting .manage-slot {
   display: none;
+}
+
+.add-fab-menu,
+.add-fab-menu button {
+  font-family: var(--cb-font-mono);
+}
+
+/* The empty state's drawing takes the chosen accent. */
+:root[data-accent] .empty-illustration-icon stop {
+  stop-color: var(--cb-mint);
+}
+
+/* Folder rows and outline headings: ▶ closed, ▼ open. */
+.tree-arrow {
+  display: inline-block;
+  flex-shrink: 0;
+  font-size: calc(8px * var(--ed-fs, 1));
+  color: var(--cb-ink-dim);
+  transition: transform var(--ed-dur, 260ms) var(--cb-ease);
+}
+.tree-folder-label .tree-arrow { margin-left: 4px; }
+.tree-arrow.open { transform: rotate(90deg); }
+
+/* A small phone: labels stay whole. */
+@media (max-width: 420px) {
+  .update-dialog-actions { flex-wrap: wrap; }
+  .update-dialog-actions .cb-btn { flex: 1 1 auto; white-space: nowrap; padding-inline: 10px; letter-spacing: 0.1em; }
+  .wifi-code { font-size: calc(26px * var(--ed-fs, 1)); letter-spacing: 0.15em; padding-left: 0.15em; }
+  .mb-star .star-palette { gap: 2px; padding-inline: 4px; }
+}
+@media (max-width: 360px) {
+  .td-cols-4 { grid-template-columns: repeat(2, 1fr); }
+  .td-cols-2 { grid-template-columns: 1fr; }
+}
+
+/* A phone on its side: a smaller drawing, so the empty viewer doesn't scroll. */
+@media (max-height: 500px) {
+  .empty-illustration-icon { width: 90px; height: 90px; }
 }
