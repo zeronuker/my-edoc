@@ -57,7 +57,7 @@ export default function MoveClashModal({ request, onChoose, closing }) {
             Keep existing
           </button>
           {canReplace && (
-            <button className="cb-btn" onClick={() => onChoose("replace", all)}>
+            <button className="cb-btn cb-btn--danger" onClick={() => onChoose("replace", all)}>
               Replace
             </button>
           )}

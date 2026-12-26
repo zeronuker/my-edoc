@@ -400,7 +400,7 @@ body:has(.modal-backdrop, .move-picker) {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.4);
+    background: var(--cb-scrim);
     z-index: 40;
     /* Always mounted, faded with the drawer's own slide (same duration/ease)
        instead of popping in/out. visibility waits out the fade-out so the
@@ -1207,10 +1207,10 @@ body:has(.modal-backdrop, .move-picker) {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: var(--cb-surface-1, #141a2e);
-  color: var(--cb-danger, #ff6b6b);
+  background: var(--cb-surface-1);
+  color: var(--cb-danger);
   padding: 8px 12px;
-  border-bottom: 1px solid var(--cb-line, #232b45);
+  border-bottom: 1px solid var(--cb-line);
 }
 
 .error-banner button {
@@ -1260,7 +1260,7 @@ body:has(.modal-backdrop, .move-picker) {
   -webkit-backdrop-filter: blur(1px);
   border: 1px solid var(--cb-line-2);
   border-radius: 999px;
-  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--cb-sh2);
 }
 
 /* Phone-only floating toggles in the page pill's style, solid on the empty screen and
@@ -1714,7 +1714,7 @@ body:has(.modal-backdrop, .move-picker) {
   border: 1px solid var(--cb-line-2);
   border-radius: var(--cb-radius-sm);
   padding: 4px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--cb-sh2);
   transform-origin: bottom left;
 }
 
@@ -1724,7 +1724,7 @@ body:has(.modal-backdrop, .move-picker) {
   border: none;
   border-radius: var(--cb-radius-sm);
   background: var(--cb-mint);
-  color: #fff;
+  color: var(--cb-on-acc);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2189,7 +2189,7 @@ body:has(.modal-backdrop, .move-picker) {
 
 /* Close to full: the bar is the warning. */
 .storage-bar-fill.warn {
-  background: #D85A30;
+  background: var(--cb-warn);
 }
 
 .sort-menu {
@@ -2231,7 +2231,7 @@ body:has(.modal-backdrop, .move-picker) {
   background: var(--cb-surface-2);
   border: 1px solid var(--cb-line-2);
   border-radius: var(--cb-radius-sm);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--cb-sh2);
 }
 
 .sort-option {
@@ -2524,7 +2524,7 @@ body:has(.modal-backdrop, .move-picker) {
   height: 18px;
   border-radius: 50%;
   background: var(--cb-mint);
-  color: #0b1020;
+  color: var(--cb-on-acc);
   font-size: 12px;
   line-height: 18px;
   text-align: center;
@@ -3790,14 +3790,14 @@ html[data-kb] .modal-dialog .cf-l4 {
 .app .annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) input {
   background-image: none;
   /* A tint drawn as a shadow, since pdf.js sets the field's own background inline. */
-  box-shadow: inset 0 0 0 999px rgba(63, 224, 197, 0.14);
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--cb-mint) 14%, transparent);
   color: #0b1020;
   font-family: var(--cb-font-body);
 }
 
 .app .annotationLayer .textWidgetAnnotation :is(input, textarea):focus,
 .app .annotationLayer .choiceWidgetAnnotation select:focus {
-  box-shadow: inset 0 0 0 999px rgba(63, 224, 197, 0.06);
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--cb-mint) 6%, transparent);
 }
 
 .app .annotationLayer .buttonWidgetAnnotation.checkBox input:checked::before,
@@ -3816,7 +3816,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   --editor-toolbar-border-color: var(--cb-line-2);
   --editor-toolbar-hover-bg-color: var(--cb-surface-3);
   --editor-toolbar-focus-outline-color: var(--cb-mint);
-  --editor-toolbar-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --editor-toolbar-shadow: var(--cb-sh2);
 }
 
 /* LinkConfirmModal.jsx: the address, in full, however long. */
@@ -4053,7 +4053,6 @@ html[data-kb] .modal-dialog .cf-l4 {
   display: flex; align-items: center; gap: 2px; padding: 2px;
   border: 1px solid var(--cb-line-2); border-radius: var(--cb-radius-sm);
 }
-.mb-group.plain { border-color: transparent; }
 .mb-btn {
   position: relative;
   display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
@@ -4062,7 +4061,7 @@ html[data-kb] .modal-dialog .cf-l4 {
   background: none; color: var(--cb-ink-2);
   font: inherit; font-size: calc(11px * var(--ed-fs, 1)); cursor: pointer; white-space: nowrap;
 }
-.mb-btn:hover:not(:disabled) { background: var(--cb-surface-2); color: var(--cb-ink); }
+.mb-btn:hover:not(:disabled) { background: var(--cb-surface-3); color: var(--cb-ink); }
 .mb-btn.on { background: color-mix(in srgb, var(--cb-mint) 14%, transparent); color: var(--cb-mint); }
 .mb-btn:disabled { opacity: 0.35; cursor: default; }
 .mb-btn.danger { color: var(--cb-danger); }

@@ -65,7 +65,12 @@
 .page-pill button,
 .sidebar-tab,
 .recent-clear-btn,
-.add-folder-fab {
+.add-folder-fab,
+.sort-trigger,
+.td-chip,
+.mb-btn,
+.search-toggle,
+.search-close {
   transition:
     background-color var(--ed-hover) ease,
     color var(--ed-hover) ease,
@@ -102,7 +107,32 @@
 }
 .add-folder-fab:active:not(:disabled) { transform: scale(.94); }
 
+/* The same keycap on the sort, split, search, drawer and Manage bar buttons. As with the zoom pill, a
+   Manage bar group is one keycap holding flat parts. */
+.sort-trigger, .sidebar-tab.manage-row, .tab-split, .td-chip, .td-zoom, .search-toggle, .search-close,
+.mb-group, .mb-btn.danger {
+  background: var(--cb-surface-2);
+  border: 1px solid var(--cb-line-2);
+  box-shadow: 0 2px 0 var(--cb-edge), var(--cb-sh1);
+}
+.sidebar-tab.manage-row.active, .sort-trigger[aria-expanded="true"], .td-chip.on {
+  background: color-mix(in srgb, var(--cb-mint) 14%, var(--cb-surface-2));
+  border-color: var(--cb-mint);
+  color: var(--cb-mint);
+}
+@media (hover: hover) {
+  :is(.sort-trigger, .sidebar-tab.manage-row, .td-chip, .search-toggle, .search-close, .mb-btn.danger):hover:not(:disabled):not(:active) { transform: translateY(-1px); }
+}
+:is(.sort-trigger, .sidebar-tab.manage-row, .td-chip, .search-toggle, .search-close, .mb-btn.danger):active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--cb-edge);
+}
+.mb-group .mb-btn:active:not(:disabled), .td-zoom button:active:not(:disabled) { transform: scale(.94); }
+.td-chip:disabled, .mb-btn.danger:disabled { box-shadow: none; }
+
 /* The main button of every dialog (Save, Remove, Done...): the brand primary keycap */
+.td-save:not(:disabled),
+.add-folder-fab,
 .cb-btn.update-dialog-now:not(.cb-btn--danger) {
   background: var(--cb-pri);
   border-color: transparent;
@@ -347,4 +377,21 @@ html[data-reduce-motion="true"] :is(.empty-illustration-icon, .pdfViewer .page.l
   /* The sidebar button follows the drawer out and back, on the drawer's timing. */
   .sidebar-pill { transition: bottom var(--oxy-d) var(--cb-ease-in), left var(--oxy-d) var(--cb-ease-in); }
   .app.sidebar-open .sidebar-pill { transition: bottom var(--oxy-d) var(--cb-ease-in), left calc(var(--oxy-d) * 1.15) var(--cb-ease); }
+}
+
+/* The cross inside the search box stays a bare icon. */
+.global-search .global-search-clear.icon-btn,
+.global-search .global-search-clear.icon-btn:hover:not(:disabled),
+.global-search .global-search-clear.icon-btn:active:not(:disabled) { background: none; border-color: transparent; box-shadow: none; transform: none; }
+
+/* Typing fields show where the focus is. */
+.global-search:focus-within,
+.td-search:focus-within { border-color: var(--cb-mint); }
+.page-pill-count input:focus,
+.zoom-input:focus { box-shadow: 0 2px 0 var(--cb-mint); }
+
+/* Errors: a tinted bar with a danger edge (over the glass rule above). */
+.error-banner {
+  background: color-mix(in srgb, var(--cb-danger) 14%, color-mix(in srgb, var(--cb-surface-2) 86%, transparent));
+  border-bottom: 2px solid var(--cb-danger);
 }

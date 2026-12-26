@@ -487,6 +487,15 @@ function App() {
   useEffect(() => {
     if (settings.theme === "system") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = settings.theme;
+    // The browser's status-bar band follows the top bar (first set in index.html).
+    const paint = () => {
+      const color = getComputedStyle(document.documentElement).getPropertyValue("--cb-surface-1").trim();
+      if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
+    };
+    paint();
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    mq.addEventListener("change", paint);
+    return () => mq.removeEventListener("change", paint);
   }, [settings.theme]);
 
   useEffect(() => {
@@ -884,8 +893,8 @@ function App() {
       subtitle: doc.handle?.name,
       body: "This file has annotations that aren't saved yet. Save them before leaving, or discard them?",
       actions: [
+        { label: "Discard", value: "discard", danger: true },
         { label: "Save", value: "save", primary: true },
-        { label: "Discard", value: "discard" },
       ],
     });
     if (choice === "save") return saveAnnotationsOf(doc);
@@ -1002,8 +1011,8 @@ function App() {
         body: `${affected.length} file${affected.length === 1 ? " has" : "s have"} your saved annotations. The annotated version keeps opening instead of the updated file unless you discard it.`,
         items: affected.length > 8 ? [...affected.slice(0, 8), `…and ${affected.length - 8} more`] : affected,
         actions: [
-          { label: "Discard annotations", value: "discard", primary: true, danger: true },
           { label: "Keep annotations", value: "keep" },
+          { label: "Discard annotations", value: "discard", primary: true, danger: true },
         ],
       });
       if (c === undefined) return false;
@@ -1274,8 +1283,8 @@ function App() {
           body: `${affected.length} file${affected.length === 1 ? " you're replacing has" : "s you're replacing have"} your saved annotations. The annotated version keeps opening instead of the new file unless you discard it.`,
           items: affected.length > 8 ? [...affected.slice(0, 8), `…and ${affected.length - 8} more`] : affected,
           actions: [
-            { label: "Discard annotations", value: "discard", primary: true, danger: true },
             { label: "Keep annotations", value: "keep" },
+            { label: "Discard annotations", value: "discard", primary: true, danger: true },
           ],
         });
         if (c === undefined) return;
