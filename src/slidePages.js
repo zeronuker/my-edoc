@@ -30,6 +30,9 @@ export function slidePages(before, { dx = 0, dy = 0 }, opts) {
     const value = namedScale(viewer);
     if (value) viewer.currentScaleValue = value;
     const final = page.getBoundingClientRect();
+    // The bigger box and the shifted pages below both leave less to scroll, which would move the
+    // page by a few px and leave it there. Spare room underneath holds the position meanwhile.
+    content.style.marginBottom = `${height}px`;
     // Where the box shrank, keep it as big as before until the slide ends, growing away from the
     // edge it slides from (off screen), so no blank strip shows and the page isn't cut off.
     const box = container.getBoundingClientRect();
@@ -47,7 +50,8 @@ export function slidePages(before, { dx = 0, dy = 0 }, opts) {
     );
     const end = () => {
       animation.cancel();
-      container.style.right = container.style.bottom = area.style.overflow = content.style.transformOrigin = "";
+      container.style.right = container.style.bottom = area.style.overflow = "";
+      content.style.transformOrigin = content.style.marginBottom = "";
       delete container.dataset.sliding;
     };
     animation.onfinish = end;
