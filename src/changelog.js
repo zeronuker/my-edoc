@@ -324,6 +324,12 @@ export const CHANGELOG = [
       'FIX: On a phone held sideways, tall windows scroll instead of running off the screen, and Flatten and Protect button labels are no longer cut off.',
       'FIX: The phone sidebar and view options no longer bounce and show a gap, and the tab menu uses the app font and stays on screen.',
       'IMP: Deeper green accent text in the light theme, so it is easier to read.',
+      'IMP: More menus, bars, tabs and lists now fade or slide when they open and close.',
+      'IMP: Folders and outline headings show an arrow when open or closed.',
+      'IMP: Sort, split, search and Manage bar buttons are raised keys too; dialogs put the main button last.',
+      'FIX: Small phones, sideways phones and large text: buttons, menus and windows stay whole and on screen.',
+      'FIX: Sidebar tab names wrap to a second row instead of being cut off.',
+      'FIX: The Manage bar no longer shows during presentation mode.',
     ],
   },
 ]
