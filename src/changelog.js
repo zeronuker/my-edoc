@@ -319,6 +319,11 @@ export const CHANGELOG = [
       'IMP: The copy window, presentation mode, search results and the phone sidebar button now animate in and out.',
       'FIX: The selected file in the tree was orange instead of your accent.',
       'FIX: Error screen text colour.',
+      'FIX: The page no longer jumps or changes size partway while the sidebar or title bar opens and closes.',
+      'FIX: A web link on a PDF page asks before opening instead of replacing the app.',
+      'FIX: On a phone held sideways, tall windows scroll instead of running off the screen, and Flatten and Protect button labels are no longer cut off.',
+      'FIX: The phone sidebar and view options no longer bounce and show a gap, and the tab menu uses the app font and stays on screen.',
+      'IMP: Deeper green accent text in the light theme, so it is easier to read.',
     ],
   },
 ]

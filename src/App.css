@@ -132,6 +132,19 @@ body:has(.modal-backdrop, .move-picker) {
 @media (pointer: coarse) {
   .ed-rowmark-slot { --ed-rowbtn: 44px; --ed-rowscale: 0.6875; }
 }
+/* In the toolbar the slot takes its width at once and only the mark fades and grows: widening it
+   gradually made a full toolbar wrap partway through the title bar slide, and the page jumped. */
+.toolbar .ed-rowmark-slot {
+  overflow: visible;
+  scale: 0.6;
+  transform-origin: left center;
+  transition: opacity var(--ed-dur, 180ms) var(--cb-ease), scale var(--ed-dur, 180ms) var(--cb-ease),
+    visibility 0s linear var(--ed-dur, 180ms);
+}
+.toolbar .ed-rowmark-slot.open {
+  scale: 1;
+  transition: opacity var(--ed-dur, 180ms) var(--cb-ease), scale var(--ed-dur, 180ms) var(--cb-ease), visibility 0s;
+}
 .ed-rowmark {
   margin-left: 8px;
   padding: 0;
@@ -996,6 +1009,7 @@ body:has(.modal-backdrop, .move-picker) {
   display: flex;
   flex-direction: column;
   min-width: 160px;
+  font-family: var(--cb-font-mono); /* the tab menu sits on <body>, outside the app's font */
   background: var(--cb-surface-2);
   border: 1px solid var(--cb-line-2);
   border-radius: var(--cb-radius-sm);
@@ -2669,6 +2683,15 @@ body:has(.modal-backdrop, .move-picker) {
   animation: ed-pop var(--ed-dur, 180ms) ease both;
 }
 
+/* A window is never taller than the screen (a phone on its side): it scrolls inside. :where keeps
+   this weaker than a window's own cap (Add files, the Move picker). */
+:where(.modal-dialog) {
+  max-height: calc(100% - 24px);
+}
+:where(.modal-dialog) .cf-l4 {
+  overflow-y: auto;
+}
+
 /* On-screen keyboard up (keyboardArea.js sets html[data-kb] and the --kb-* values): the window
    sits in the middle of the area left visible above it and scrolls inside if it is taller. */
 html[data-kb] .modal-dialog {
@@ -2730,6 +2753,10 @@ html[data-kb] .modal-dialog .cf-l4 {
 
 .update-dialog-now {
   flex: 2;
+}
+
+.update-dialog-actions.clash-actions .cb-btn {
+  flex: 1 1 auto; /* sized by its label, so the row wraps before a label does */
 }
 
 /* Settings → Text size also reaches the brand buttons (their 11px is in brand.css);

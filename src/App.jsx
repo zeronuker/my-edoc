@@ -49,6 +49,7 @@ import { useWakeLock } from "./useWakeLock.js";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts.js";
 import { usePresentation } from "./usePresentation.js";
 import { useTransitionAnim, ANIM_SPEED_MS, animDurationMs } from "./useTransitionAnim.js";
+import { measurePages, slidePages, slideOutCopy } from "./slidePages.js";
 import { turnPages } from "./pageTurns.js";
 import { usePresence } from "./usePresence.js";
 import { flattenByKey, isInside, makeNodeKey, parseNodeKey, planMove } from "./treeOverlay.js";
@@ -522,7 +523,8 @@ function App() {
 
   const slideOpts = () => ({ duration: animDurationMs(), easing: "cubic-bezier(.4, 0, .2, 1)" });
   // The reading panel keeps its final layout and slides from where it used to
-  // sit (transform only, so pdf.js doesn't re-layout mid-animation). The row
+  // sit (transform only, so pdf.js doesn't re-layout mid-animation; the page is
+  // centred, so slidePages.js moves it separately). The row
   // clips meanwhile so the offset panel can't spawn page scrollbars.
   const slideMain = (main, row, dx, opts, undo) => {
     const a = main.animate([{ transform: `translate(${dx}px, 0)` }, { transform: "none" }], opts);
@@ -533,6 +535,10 @@ function App() {
     a.oncancel = unclip;
     undo.push(() => a.cancel());
   };
+
+  // Read during render on purpose: the DOM still shows the old layout, which the page slides from.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const pagesBefore = useMemo(() => measurePages([viewerApiL?.pdfViewer, viewerApiR?.pdfViewer]), [sidebarOpen, barHidden]);
 
   const sidebarMountedRef = useRef(false);
   useLayoutEffect(() => {
@@ -550,23 +556,24 @@ function App() {
 
     const opts = slideOpts();
     const undo = [];
+    // slidePages goes first: it measures the final layout, before anything is shifted.
     if (sidebarOpen) {
+      undo.push(...slidePages(pagesBefore, { dx: -sidebar.offsetWidth }, opts));
       slideMain(main, row, -sidebar.offsetWidth, opts, undo);
       const a1 = sidebar.animate([{ transform: "translateX(-100%)" }, { transform: "none" }], opts);
       undo.push(() => a1.cancel());
     } else {
       const r = row.getBoundingClientRect();
-      const sc = sidebar.cloneNode(true);
-      sc.classList.add("open", "slide-ghost");
-      sc.setAttribute("aria-hidden", "true");
-      Object.assign(sc.style, { left: `${r.left}px`, top: `${r.top}px`, height: `${r.height}px` });
-      document.body.append(sc);
+      const sc = slideOutCopy(app, sidebar, { left: `${r.left}px`, top: `${r.top}px`, height: `${r.height}px` }, "open");
+      undo.push(...slidePages(pagesBefore, { dx: sc.offsetWidth }, opts));
       slideMain(main, row, sc.offsetWidth, opts, undo);
       const a1 = sc.animate([{ transform: "none" }, { transform: "translateX(-100%)" }], { ...opts, fill: "forwards" });
       a1.onfinish = () => sc.remove();
       undo.push(() => { a1.cancel(); sc.remove(); });
     }
     return () => undo.forEach((f) => f());
+    // pagesBefore changes with barHidden too; listing it would replay this slide on a title bar tap.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sidebarOpen]);
 
   // Title bar: the whole row (sidebar and reading panel) moves with the bar's
@@ -590,11 +597,8 @@ function App() {
     if (barHidden) {
       // The row now starts where the bar used to, so the old bar sat at its top.
       const r = row.getBoundingClientRect();
-      const tc = topbar.cloneNode(true);
-      tc.classList.add("slide-ghost");
-      tc.setAttribute("aria-hidden", "true");
-      Object.assign(tc.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${h}px` });
-      document.body.append(tc);
+      const tc = slideOutCopy(app, topbar, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${h}px` });
+      undo.push(...slidePages(pagesBefore, { dy: h }, opts));
       const a1 = tc.animate([{ transform: "none" }, { transform: "translateY(-100%)" }], { ...opts, fill: "forwards" });
       const a2 = row.animate([{ transform: `translateY(${h}px)` }, { transform: "none" }], opts);
       a1.onfinish = () => tc.remove();
@@ -602,6 +606,7 @@ function App() {
       a2.oncancel = unclip;
       undo.push(() => { a1.cancel(); a2.cancel(); tc.remove(); });
     } else {
+      undo.push(...slidePages(pagesBefore, { dy: -h }, opts));
       const a1 = topbar.animate([{ transform: "translateY(-100%)" }, { transform: "none" }], opts);
       const a2 = row.animate([{ transform: `translateY(${-h}px)` }, { transform: "none" }], opts);
       a2.onfinish = unclip;
@@ -609,6 +614,7 @@ function App() {
       undo.push(() => { a1.cancel(); a2.cancel(); });
     }
     return () => undo.forEach((f) => f());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [barHidden]);
 
   // Animation speed for every transition (sidebar tabs, dialogs, sidebar
@@ -2628,6 +2634,7 @@ function App() {
                 readingContrast={settings.readingContrast}
                 annotationTool={annotationTool}
                 presenting={presenting}
+                onOpenLink={(url) => setLinkRequest({ url })}
               />
             ))}
           </div>

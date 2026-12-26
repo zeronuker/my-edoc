@@ -82,6 +82,7 @@ export default function Pane({
   readingContrast,
   annotationTool,
   presenting,
+  onOpenLink,
 }) {
   const { pdf, loading, numPages, currentPage, selectedHandle, viewMode } = pane;
   // Set by the touch that activates this pane, so PdfViewer's tap-to-turn-page
@@ -121,6 +122,7 @@ export default function Pane({
         annotationTool={isActive ? annotationTool : null}
         presenting={presenting}
         tapGuardRef={tapGuardRef}
+        onOpenLink={onOpenLink}
       />
       {cover.present ? (
         <div className={`viewer-empty${cover.closing ? " is-closing" : ""}`}>

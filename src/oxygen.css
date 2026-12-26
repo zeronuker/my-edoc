@@ -304,8 +304,8 @@ html[data-reduce-motion="true"] :is(.empty-illustration-icon, .pdfViewer .page.l
   .sidebar-backdrop.open { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
   .sidebar { box-shadow: var(--cb-sh3); }
   @media (prefers-reduced-motion: no-preference) {
-    .sidebar.open { transition: transform calc(var(--oxy-d) * 2.5) var(--oxy-spring), visibility 0s, padding-bottom var(--ed-dur, 200ms) var(--cb-ease); }
-    .sidebar:not(.open) { transition: transform calc(var(--oxy-d) * 1.5) var(--oxy-ease), visibility 0s linear calc(var(--oxy-d) * 1.5), padding-bottom var(--ed-dur, 200ms) var(--cb-ease); }
+    .sidebar.open { transition: transform calc(var(--oxy-d) * 1.15) var(--cb-ease), visibility 0s, padding-bottom var(--ed-dur, 200ms) var(--cb-ease); }
+    .sidebar:not(.open) { transition: transform var(--oxy-d) var(--cb-ease-in), visibility 0s linear var(--oxy-d), padding-bottom var(--ed-dur, 200ms) var(--cb-ease); }
   }
 }
 
@@ -327,8 +327,9 @@ html[data-reduce-motion="true"] :is(.empty-illustration-icon, .pdfViewer .page.l
 }
 .live-alert.open .live-alert-text { opacity: 1; overflow: hidden; text-overflow: ellipsis; }
 
-/* ── Phone tools panel: the same spring slide and glass as the sidebar drawer, from the bottom; the
-   floating pills ride up with it on the same timing (--tools-h, set in Toolbar.jsx) ── */
+/* ── Phone tools panel: the same slide and glass as the sidebar drawer, from the bottom; the
+   floating pills ride up with it on the same timing (--tools-h, set in Toolbar.jsx). No spring:
+   the overshoot showed a gap behind the panel and the drawer ── */
 .toolbar-drawer {
   background: color-mix(in srgb, var(--cb-surface-1) 88%, transparent);
   backdrop-filter: blur(18px) saturate(160%);
@@ -336,15 +337,11 @@ html[data-reduce-motion="true"] :is(.empty-illustration-icon, .pdfViewer .page.l
   box-shadow: var(--cb-sh3);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .toolbar-drawer.open { transition: transform calc(var(--oxy-d) * 2.5) var(--oxy-spring), visibility 0s; }
-  .toolbar-drawer:not(.open) { transition: transform calc(var(--oxy-d) * 1.5) var(--oxy-ease), visibility 0s linear calc(var(--oxy-d) * 1.5); }
-  .page-pill, .sidebar-pill, .tools-pill { transition: bottom calc(var(--oxy-d) * 1.5) var(--oxy-ease); }
-  .app.tools-open .page-pill, .app.tools-open .sidebar-pill, .app.tools-open .tools-pill { transition: bottom calc(var(--oxy-d) * 2.5) var(--oxy-spring); }
-  /* The sidebar button follows the drawer out and back, on the drawer's timing. It springs out like the
-     ⋮ button only where there is room for the overshoot (under 380px it would pass the screen edge). */
-  .sidebar-pill { transition: bottom calc(var(--oxy-d) * 1.5) var(--oxy-ease), left calc(var(--oxy-d) * 1.5) var(--cb-ease); }
-  .app.sidebar-open .sidebar-pill { transition: bottom calc(var(--oxy-d) * 1.5) var(--oxy-ease), left calc(var(--oxy-d) * 2.5) var(--cb-ease); }
-  @media (min-width: 380px) {
-    .app.sidebar-open .sidebar-pill { transition: bottom calc(var(--oxy-d) * 1.5) var(--oxy-ease), left calc(var(--oxy-d) * 2.5) var(--oxy-spring); }
-  }
+  .toolbar-drawer.open { transition: transform calc(var(--oxy-d) * 1.15) var(--cb-ease), visibility 0s; }
+  .toolbar-drawer:not(.open) { transition: transform var(--oxy-d) var(--cb-ease-in), visibility 0s linear var(--oxy-d); }
+  .page-pill, .sidebar-pill, .tools-pill { transition: bottom var(--oxy-d) var(--cb-ease-in); }
+  .app.tools-open .page-pill, .app.tools-open .sidebar-pill, .app.tools-open .tools-pill { transition: bottom calc(var(--oxy-d) * 1.15) var(--cb-ease); }
+  /* The sidebar button follows the drawer out and back, on the drawer's timing. */
+  .sidebar-pill { transition: bottom var(--oxy-d) var(--cb-ease-in), left var(--oxy-d) var(--cb-ease-in); }
+  .app.sidebar-open .sidebar-pill { transition: bottom var(--oxy-d) var(--cb-ease-in), left calc(var(--oxy-d) * 1.15) var(--cb-ease); }
 }

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   resultMessage,
+  isExternalLink,
   parsePageRange,
   STAR_COLORS,
   applyStar,
@@ -249,4 +250,12 @@ test("resultMessage: nothing readable means nothing added, with no green line", 
   assert.equal(none.added, null);
   assert.equal(none.warning, "None of the 16 PDFs could be read (path may be too long).");
   assert.equal(resultMessage("sent", 0, 3).title, "NOTHING SENT");
+});
+
+test("isExternalLink allows web and mail addresses only", () => {
+  assert.ok(isExternalLink("https://example.com/a"));
+  assert.ok(isExternalLink("mailto:a@example.com"));
+  assert.ok(!isExternalLink("javascript:alert(1)"));
+  assert.ok(!isExternalLink("data:text/html,x"));
+  assert.ok(!isExternalLink("not a url"));
 });

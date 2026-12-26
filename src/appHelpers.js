@@ -5,6 +5,16 @@ import { buildLegacyManifest, extrasKey } from "./fileSystem.js";
 // spellcheck underline, autocorrect and auto-capitalise stay off.
 export const NO_AUTO = { spellCheck: false, autoCorrect: "off", autoCapitalize: "off" };
 
+// A PDF's web link comes from the file itself — a hostile one could embed a javascript:/data: URI,
+// so only protocols that can't execute anything count.
+export function isExternalLink(url) {
+  try {
+    return ["http:", "https:", "mailto:"].includes(new URL(url).protocol);
+  } catch {
+    return false;
+  }
+}
+
 export const STAR_COLORS = [
   { id: "red", label: "Red", color: "#E5484D" },
   { id: "green", label: "Green", color: "#30C48D" },

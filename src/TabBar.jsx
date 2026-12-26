@@ -42,6 +42,14 @@ function TabMenu({
     menu.setOpen((v) => !v);
   }
 
+  // Right-aligned to its button, but never off the left edge (a tab near that side).
+  useLayoutEffect(() => {
+    const el = menu.menuRef.current;
+    if (!menu.open || !el) return;
+    const most = window.innerWidth - el.offsetWidth - 8;
+    if (pos.right > most) setPos((p) => ({ ...p, right: most }));
+  }, [menu.open, menu.menuRef, pos]);
+
   const run = (fn) => () => {
     fn();
     menu.setOpen(false);

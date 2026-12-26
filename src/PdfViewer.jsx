@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { EventBus, PDFLinkService, PDFFindController, PDFViewer } from "pdfjs-dist/web/pdf_viewer.mjs";
 import "pdfjs-dist/web/pdf_viewer.css";
-import { buildReadingFilter } from "./appHelpers.js";
+import { buildReadingFilter, isExternalLink } from "./appHelpers.js";
 import { MIN_SCALE, MAX_SCALE } from "./viewerConstants.js";
 
 // How long a pinch has to pause before the pages are drawn sharp at the new
@@ -126,6 +126,15 @@ function advanceOnClick(e, pdfViewer) {
   else pdfViewer.nextPage();
 }
 
+// A web link printed on a page would replace the whole app: ask first, like the outline's links do.
+// Internal links ("#…") stay with pdf.js.
+function askBeforeLink(e, onOpenLink) {
+  const link = e.target.closest(".annotationLayer a[href]");
+  if (!link || link.getAttribute("href").startsWith("#") || !isExternalLink(link.href)) return;
+  e.preventDefault();
+  onOpenLink(link.href);
+}
+
 // Thin React wrapper around pdf.js's own viewer widget (PDFViewer +
 // PDFFindController), instead of a hand-rolled canvas renderer — gets
 // text selection, find-and-highlight, and zoom presets for free, the
@@ -139,6 +148,7 @@ export default function PdfViewer({
   annotationTool,
   presenting,
   tapGuardRef,
+  onOpenLink,
 }) {
   const containerRef = useRef(null);
   const viewerRef = useRef(null);
@@ -176,9 +186,9 @@ export default function PdfViewer({
   useEffect(() => {
     if (!pdfViewerRef.current || !containerRef.current) return;
     const pdfViewer = pdfViewerRef.current;
-    // Trailing debounce: the sidebar/topbar slide resizes this container on
-    // every frame, and recomputing the scale (a full pdf.js re-layout) each
-    // time made the animation stutter. Wait until the resizing settles.
+    // Trailing debounce: dragging the window resizes this container on every
+    // frame, and recomputing the scale (a full pdf.js re-layout) each time
+    // stutters. Wait until the resizing settles.
     let timer = null;
     const observer = new ResizeObserver(() => {
       clearTimeout(timer);
@@ -186,6 +196,8 @@ export default function PdfViewer({
         // A hidden pane (display:none) has nothing to fit, and pdf.js logs an
         // error trying to scroll in one.
         if (!containerRef.current?.offsetParent) return;
+        // A sidebar / title bar slide fits the page itself (slidePages.js).
+        if (containerRef.current.dataset.sliding !== undefined) return;
         const value = pdfViewer.currentScaleValue;
         if (value && isNaN(value)) pdfViewer.currentScaleValue = value;
       }, 150);
@@ -204,6 +216,7 @@ export default function PdfViewer({
         style={{ "--reading-filter": buildReadingFilter(readingTheme, readingBrightness, readingContrast) }}
         data-reading-theme={readingTheme}
         ref={containerRef}
+        onClick={(e) => askBeforeLink(e, onOpenLink)}
         onPointerUp={presenting ? (e) => advanceOnClick(e, pdfViewerRef.current) : undefined}
         // No browser right-click menu over the page. A touch long-press fires
         // this too, and must keep the phone's own text selection.

@@ -4,6 +4,8 @@
 // triangle; which nodes are expanded is owned by the caller (App.jsx),
 // keyed by a stable path string ("0-2-1") so it survives re-fetching the
 // same outline on reopen.
+import { isExternalLink } from "./appHelpers.js";
+
 function OutlineNode({ item, path, linkService, onNavigate, onOpenLink, expandedKeys, onToggle }) {
   const hasChildren = item.items?.length > 0;
   const isExpanded = hasChildren && expandedKeys.has(path);
@@ -13,17 +15,8 @@ function OutlineNode({ item, path, linkService, onNavigate, onOpenLink, expanded
     if (item.dest) {
       linkService?.goToDestination(item.dest);
       onNavigate?.();
-    } else if (item.url) {
-      // Outline links come from the PDF itself — a hostile file could embed
-      // a javascript:/data: URI instead of a real address, so only ever
-      // open protocols that can't execute anything.
-      let parsed;
-      try {
-        parsed = new URL(item.url);
-      } catch {
-        return;
-      }
-      if (["http:", "https:", "mailto:"].includes(parsed.protocol)) onOpenLink(item.url);
+    } else if (item.url && isExternalLink(item.url)) {
+      onOpenLink(item.url);
     }
   }
 
