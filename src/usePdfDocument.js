@@ -11,7 +11,7 @@ const otherOf = (id) => (id === "L" ? "R" : "L");
 // and closing tabs. The document state itself lives in one usePane per pane —
 // see usePane.js. Unsplit, only the active pane is on screen and the other
 // holds nothing, so at most two documents are ever loaded.
-export function usePdfDocument({ isNarrow, viewerApis, closeSidebarIfAutoHide, addToRecent, setError, confirmLeave }) {
+export function usePdfDocument({ isNarrow, viewerApis, closeSidebarIfAutoHide, addToRecent, setError, confirmLeave, onPaneClosing }) {
   const [tabs, setTabs] = useState([]); // [{ key, handle }], see openTab
   const [split, setSplit] = useState(false);
   const [activePane, setActivePaneRaw] = useState("L");
@@ -113,6 +113,7 @@ export function usePdfDocument({ isNarrow, viewerApis, closeSidebarIfAutoHide, a
   async function closePane(id) {
     if (!split) return;
     if (panes[id].hasUnsavedAnnotations && !(await confirmLeave(panes[id].leave))) return;
+    onPaneClosing?.(id); // while it is still on screen
     panes[id].unloadDocument();
     setSplit(false);
     setActivePaneRaw(otherOf(id));

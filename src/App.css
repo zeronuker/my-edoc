@@ -1229,6 +1229,7 @@ body:has(.modal-backdrop, .move-picker) {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden; /* the loader is taller than a sideways phone's viewer */
   background: var(--cb-surface-2);
   color: var(--cb-ink-dim);
   font-family: var(--cb-font-mono);
@@ -2319,6 +2320,14 @@ body:has(.modal-backdrop, .move-picker) {
   font: inherit;
   color: var(--cb-mint);
   cursor: pointer;
+}
+
+/* A long folder name is cut with an ellipsis rather than wrapping. */
+.move-picker-crumb {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .move-picker-crumb:disabled {
@@ -4142,7 +4151,8 @@ html[data-kb] .modal-dialog .cf-l4 {
   .wifi-code { font-size: calc(26px * var(--ed-fs, 1)); letter-spacing: 0.15em; padding-left: 0.15em; }
   .mb-star .star-palette { gap: 2px; padding-inline: 4px; }
 }
-@media (max-width: 360px) {
+@media (max-width: 420px) {
+  .td-row { white-space: nowrap; font-size: calc(11px * var(--ed-fs, 1)); }
   .td-cols-4 { grid-template-columns: repeat(2, 1fr); }
   .td-cols-2 { grid-template-columns: 1fr; }
 }

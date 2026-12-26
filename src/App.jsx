@@ -305,6 +305,7 @@ function App() {
     addToRecent,
     setError,
     confirmLeave: confirmLeaveDocument,
+    onPaneClosing: fadeOutPane,
   });
   // The title bar hides on tap of its logo. Under 600px (the phone layout: no toolbar row, view
   // options in the floating panel) the mini logo that brings it back sits in the tab bar, so
@@ -882,6 +883,19 @@ function App() {
 
   function handleSaveAnnotations() {
     return saveAnnotationsOf(active.leave);
+  }
+
+  // A closing split pane fades out over the one that takes its place.
+  function fadeOutPane(id) {
+    const ms = animDurationMs();
+    const app = appRef.current;
+    const pane = app?.querySelector(`.pane[data-pane="${id}"]`);
+    if (!ms || !pane) return;
+    const r = pane.getBoundingClientRect();
+    const style = { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` };
+    const ghost = slideOutCopy(app, pane, style);
+    const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" });
+    fade.onfinish = () => ghost.remove();
   }
 
   // Asked before a document is switched away from or closed while it has
