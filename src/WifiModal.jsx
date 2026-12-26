@@ -1,3 +1,4 @@
+import { usePresence } from "./usePresence.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import qrcode from "qrcode-generator";
 import jsQR from "jsqr";
@@ -68,6 +69,7 @@ function QrScanner({ onCode, onFail }) {
 // Add folder / Add files flows; `hidden` tucks this dialog away while those
 // dialogs are up, without dropping the connection.
 export default function WifiModal({ hidden, appError, onSent, onReceived, beginReceive, onClose, closing }) {
+  const shown = usePresence(!hidden); // fades out when another dialog takes its place
   const [stage, setStage] = useState("menu"); // menu | show | enter | connected
   const [code, setCode] = useState("");
   const [typed, setTyped] = useState("");
@@ -219,12 +221,13 @@ export default function WifiModal({ hidden, appError, onSent, onReceived, beginR
     }
   }
 
-  if (hidden) return null;
+  if (!shown.present) return null;
+  const leaving = closing || shown.closing;
 
   return (
     <>
-      <div className={`modal-backdrop${closing ? " is-closing" : ""}`} onClick={onClose} />
-      <ChamferFrame className={`modal-dialog add-files-dialog${closing ? " is-closing" : ""}`} role="dialog" aria-modal="true">
+      <div className={`modal-backdrop${leaving ? " is-closing" : ""}`} onClick={onClose} />
+      <ChamferFrame className={`modal-dialog add-files-dialog${leaving ? " is-closing" : ""}`} role="dialog" aria-modal="true">
         <div className="update-dialog-header">
           <span className="update-dialog-icon">⇅</span>
           <div>

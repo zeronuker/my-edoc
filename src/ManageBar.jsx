@@ -17,6 +17,7 @@ import {
 import { STAR_COLORS } from "./appHelpers.js";
 import { useDropdown } from "./useDropdown.js";
 import { useRolling } from "./useRolling.js";
+import { usePresence } from "./usePresence.js";
 
 // One icon-over-label button; every action in the bar is one of these.
 function Tool({ icon: Icon, label, className = "", ...rest }) {
@@ -69,6 +70,11 @@ export default function ManageBar({
     if (closing) document.documentElement.style.setProperty("--manage-h", "0px");
   }, [closing]);
   const none = count === 0;
+  // Tools that stop applying pop away (.mb-out) rather than vanish.
+  const clear = usePresence(!none);
+  const files = usePresence(fileTools);
+  const starTool = usePresence(canStar);
+  const out = (presence) => (presence.closing ? "mb-out" : "");
   const pickStar = (colorId) => {
     onStar(colorId);
     star.setOpen(false);
@@ -80,8 +86,8 @@ export default function ManageBar({
           <div className="mb-sel">
             <span className={`mb-pill${none ? " none" : ""}`}>
               {none ? "Select items" : `${shownCount} selected`}
-              {!none && (
-                <button className="mb-clear" aria-label="Clear selection" onClick={onDeselectAll}>
+              {clear.present && (
+                <button className={`mb-clear ${out(clear)}`} aria-label="Clear selection" onClick={onDeselectAll}>
                   <IconX size={12} />
                 </button>
               )}
@@ -93,12 +99,12 @@ export default function ManageBar({
               <IconSquareOff size={14} /> None
             </button>
           </div>
-          {(fileTools || canStar) && (
+          {(files.present || starTool.present) && (
             <div className="mb-group" role="group" aria-label="File tools">
-              {fileTools && <Tool icon={IconRotate2} label="Rotate" onClick={onRotate} />}
-              {fileTools && <Tool icon={IconLayersIntersect} label="Flatten" onClick={onFlatten} />}
-              {canStar && (
-                <span className="mb-star" ref={star.ref}>
+              {files.present && <Tool icon={IconRotate2} label="Rotate" className={out(files)} onClick={onRotate} />}
+              {files.present && <Tool icon={IconLayersIntersect} label="Flatten" className={out(files)} onClick={onFlatten} />}
+              {starTool.present && (
+                <span className={`mb-star ${out(starTool)}`} ref={star.ref}>
                   <Tool
                     icon={IconStar}
                     label="Star"
@@ -120,7 +126,7 @@ export default function ManageBar({
                   )}
                 </span>
               )}
-              {fileTools && <Tool icon={IconLock} label="Protect" onClick={onProtect} />}
+              {files.present && <Tool icon={IconLock} label="Protect" className={out(files)} onClick={onProtect} />}
             </div>
           )}
           <span className="mb-spacer" />

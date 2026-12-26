@@ -2,13 +2,13 @@ import { flattenTreeFileHandlesWithPath } from "./fileSystem.js";
 
 // Full main-pane replacement while a global search query is active —
 // matches filenames only (no document content indexing).
-export default function SearchResults({ query, folders, onOpenResult }) {
+export default function SearchResults({ query, folders, onOpenResult, closing }) {
   const q = query.trim().toLowerCase();
   const files = folders.filter((f) => f.tree).flatMap((f) => flattenTreeFileHandlesWithPath(f.tree));
   const results = files.filter((f) => f.name.toLowerCase().includes(q));
 
   return (
-    <div className="search-results">
+    <div className={`search-results${closing ? " is-closing" : ""}`}>
       <div className="search-results-header">
         <p className="search-results-count">
           {results.length} result{results.length === 1 ? "" : "s"} for "{query.trim()}"

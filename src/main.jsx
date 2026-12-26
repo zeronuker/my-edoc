@@ -6,6 +6,11 @@ import './oxygen.css' // after App so it loads after App.css
 import { installKeyboardArea } from './keyboardArea'
 import { installRipple } from './ripple.js'
 
+// The splash draws before saved settings are read, so "Animations off" is applied from its mirror.
+try {
+  if (localStorage.getItem('ed_anim_off') === '1') document.documentElement.dataset.reduceMotion = 'true'
+} catch { /* storage blocked */ }
+
 installKeyboardArea()
 installRipple()
 

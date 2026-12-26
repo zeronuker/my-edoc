@@ -3920,6 +3920,14 @@ html[data-kb] .modal-dialog .cf-l4 {
   .add-fab { animation: cb-rise var(--ed-dur, 180ms) var(--cb-ease) backwards; transition: opacity var(--ed-dur, 180ms) var(--cb-ease), transform var(--ed-dur, 180ms) var(--cb-ease), visibility 0s; }
   .add-fab.is-hidden { transition: opacity var(--ed-dur, 180ms) var(--cb-ease-in), transform var(--ed-dur, 180ms) var(--cb-ease-in), visibility 0s linear var(--ed-dur, 180ms); }
   .manage-row-label { animation: ed-fade var(--ed-dur, 180ms) ease backwards; }
+  /* The Manage bar slides on its own (oxygen.css); its wrapper doesn't grow as well. */
+  .manage-slot .collapse { animation: none; }
+  .mb-out { animation: oxy-pop-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
+  .tab-bar.is-closing,
+  .page-pill.is-closing,
+  .search-results.is-closing { animation: ed-fade-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
+  .live-alert { animation: ed-fade var(--ed-dur, 180ms) ease backwards; }
+  .live-alert.is-closing { animation: ed-fade-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; }
   .sort-menu-list { animation: ed-drop var(--ed-dur, 180ms) var(--cb-ease) both; }
   .sort-menu-list.is-closing { animation: ed-drop-out var(--ed-dur, 180ms) var(--cb-ease-in) forwards; pointer-events: none; }
 }

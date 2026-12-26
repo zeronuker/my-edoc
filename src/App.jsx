@@ -472,6 +472,8 @@ function App() {
     // effect on every drag tick, and each dbSet opens a fresh IndexedDB
     // connection (see db.js) — coalesce to one write per pause in dragging.
     const timer = setTimeout(() => dbSet("settings", settings), 300);
+    // Mirrored where it can be read before the splash draws (main.jsx).
+    try { localStorage.setItem("ed_anim_off", settings.animEnabled === false ? "1" : "0"); } catch { /* storage blocked */ }
     return () => clearTimeout(timer);
   }, [settings]);
 
@@ -521,7 +523,11 @@ function App() {
     return () => ro.disconnect();
   }, []);
 
-  const slideOpts = () => ({ duration: animDurationMs(), easing: "cubic-bezier(.4, 0, .2, 1)" });
+  // The brand's eases: --cb-ease coming in, --cb-ease-in going out.
+  const slideOpts = (opening) => ({
+    duration: animDurationMs(),
+    easing: opening ? "cubic-bezier(.22, 1, .36, 1)" : "cubic-bezier(.4, 0, .2, 1)",
+  });
   // The reading panel keeps its final layout and slides from where it used to
   // sit (transform only, so pdf.js doesn't re-layout mid-animation; the page is
   // centred, so slidePages.js moves it separately). The row
@@ -554,7 +560,7 @@ function App() {
     const main = app.querySelector(".main");
     if (!sidebar || !row || !main) return undefined;
 
-    const opts = slideOpts();
+    const opts = slideOpts(sidebarOpen);
     const undo = [];
     // slidePages goes first: it measures the final layout, before anything is shifted.
     if (sidebarOpen) {
@@ -589,7 +595,7 @@ function App() {
     const h = topbarHeightRef.current || topbar?.offsetHeight || 0;
     if (!app || !ms || !topbar || !row || !h) return undefined;
 
-    const opts = slideOpts();
+    const opts = slideOpts(!barHidden);
     const undo = [];
     app.style.overflow = "clip"; // the shifted row would otherwise stick out of the page
     const unclip = () => { if (!row.getAnimations().length) app.style.overflow = ""; };
@@ -2062,6 +2068,12 @@ function App() {
   const uploadShown = uploadReport ?? lastUploadRef.current;
   if (linkRequest) lastLinkRef.current = linkRequest;
   const linkPresence = usePresence(!!linkRequest);
+  const tabBarPresence = usePresence(tabs.length > 0);
+  // Filename search results, kept (with their query) while they fade out.
+  const searchOpen = !!globalSearch.trim() && !pdf && !loading;
+  const searchPresence = usePresence(searchOpen);
+  const searchQueryRef = useRef("");
+  if (searchOpen) searchQueryRef.current = globalSearch;
   const linkShown = linkRequest ?? lastLinkRef.current;
   const backBannerPresence = usePresence(!!(globalSearch.trim() && pdf));
   const presentExitPresence = usePresence(presenting);
@@ -2573,8 +2585,9 @@ function App() {
             onOpenSettings={openSettings}
             settingsUpdateAvailable={update.needRefresh}
           />
-          {tabs.length > 0 && (
+          {tabBarPresence.present && (
             <TabBar
+              closing={tabBarPresence.closing}
               tabs={tabs}
               activeKey={activeKey}
               split={split}
@@ -2638,8 +2651,13 @@ function App() {
               />
             ))}
           </div>
-          {globalSearch.trim() && !pdf && !loading && (
-            <SearchResults query={globalSearch} folders={displayFolders} onOpenResult={openFile} />
+          {searchPresence.present && (
+            <SearchResults
+              closing={searchPresence.closing}
+              query={searchQueryRef.current}
+              folders={displayFolders}
+              onOpenResult={openFile}
+            />
           )}
           <button
             className={`sidebar-pill${sidebarOpen ? " open" : ""}${pdf && !loading ? " over-doc" : ""}`}

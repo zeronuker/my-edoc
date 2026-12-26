@@ -7,7 +7,7 @@ import DrawnLoader from "@brand/DrawnLoader";
 import { NO_AUTO } from "./appHelpers.js";
 
 // Prev/next + page counter, floating over the bottom of its pane.
-function PagePill({ pdfViewer, currentPage, numPages }) {
+function PagePill({ pdfViewer, currentPage, numPages, closing }) {
   // What is typed in the box until Enter or leaving it: going to the page on
   // every digit ("125" visiting 1, 12, 125) also stopped the box being emptied.
   const [draft, setDraft] = useState(null);
@@ -18,7 +18,7 @@ function PagePill({ pdfViewer, currentPage, numPages }) {
     setDraft(null);
   }
   return (
-    <div className="page-pill">
+    <div className={`page-pill${closing ? " is-closing" : ""}`}>
       <button aria-label="Previous page" disabled={currentPage <= 1} onClick={() => pdfViewer?.previousPage()}>
         <IconChevronLeft size={16} />
       </button>
@@ -91,6 +91,7 @@ export default function Pane({
   // The loading cover stays mounted for a short fade, so the new document
   // eases in rather than popping in over it.
   const cover = usePresence(loading);
+  const pill = usePresence(!!pdf && !loading);
   return (
     <div
       className={`pane${split && isActive ? " is-active" : ""}`}
@@ -133,8 +134,8 @@ export default function Pane({
           <EmptyState compact={split} />
         </div>
       ) : null}
-      {pdf && !loading && (
-        <PagePill pdfViewer={viewerApi?.pdfViewer} currentPage={currentPage} numPages={numPages} />
+      {pill.present && (
+        <PagePill closing={pill.closing} pdfViewer={viewerApi?.pdfViewer} currentPage={currentPage} numPages={numPages} />
       )}
     </div>
   );

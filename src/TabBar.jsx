@@ -102,6 +102,7 @@ export default function TabBar({
   canSplit,
   onSelect,
   onClose,
+  closing = false,
   onActivatePane,
   onShowInfo,
   onToggleSplit,
@@ -169,10 +170,11 @@ export default function TabBar({
     .forEach((g) => items.splice(Math.min(g.i, items.length), 0, { ghost: g }));
 
   return (
-    <div className="tab-bar" ref={barRef}>
+    <div className={`tab-bar${closing ? " is-closing" : ""}`} ref={barRef}>
       {ind && (
         <i
-          className={`tab-ind${armed ? " tab-ind-go" : ""}`}
+          // No glide while a tab is shrinking shut: it would restart on every frame of that.
+          className={`tab-ind${armed && !leaving.length ? " tab-ind-go" : ""}`}
           aria-hidden="true"
           style={{ width: ind.width, transform: `translateX(${ind.left}px)` }}
         />

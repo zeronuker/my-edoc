@@ -1,6 +1,7 @@
 import { IconCheck, IconChevronRight } from "@tabler/icons-react";
 import { FolderIcon, TreeRail } from "./TreeView.jsx";
 import { folderLevelColor } from "./appHelpers.js";
+import Collapse from "./Collapse.jsx";
 
 function countFiles(node) {
   return node.kind === "file" ? 1 : node.children.reduce((sum, c) => sum + countFiles(c), 0);
@@ -55,7 +56,8 @@ function DestNode({ node, depth, ancestorsLast, isLast, selectedKey, expanded, o
         <span className="add-dest-count">{countFiles(node)}</span>
         {selected && <IconCheck className="add-dest-check" size={14} aria-hidden="true" />}
       </div>
-      {isOpen && subfolders.length > 0 && (
+      {subfolders.length > 0 && (
+        <Collapse open={isOpen}>
         <div className="tree-children">
           {subfolders.map((child, i) => (
             <DestNode
@@ -72,6 +74,7 @@ function DestNode({ node, depth, ancestorsLast, isLast, selectedKey, expanded, o
             />
           ))}
         </div>
+        </Collapse>
       )}
     </div>
   );

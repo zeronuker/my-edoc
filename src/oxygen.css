@@ -163,8 +163,10 @@
   .modal-dialog { animation-duration: calc(var(--oxy-d) * 2); animation-timing-function: var(--oxy-spring); }
   /* close stays 1x so the unmount timers (usePresence) still match */
   .modal-dialog.is-closing { animation-duration: var(--oxy-d); animation-timing-function: var(--cb-ease-in); }
-  .modal-dialog.move-picker,
-  .modal-dialog.move-picker.is-closing { animation-timing-function: var(--oxy-ease); } /* full-screen sheet: no overshoot */
+  .modal-dialog.move-picker.is-closing { animation-timing-function: var(--cb-ease-in); }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+  .modal-dialog.move-picker:not(.is-closing) { animation-timing-function: var(--oxy-ease); } /* full-screen sheet: no overshoot */
 }
 
 /* ── 5. Add button: the menu springs up and its items pop in one after another ── */
@@ -187,7 +189,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .tree-children { animation: oxy-expand var(--oxy-d) var(--oxy-ease) backwards; }
   .collapse { animation-timing-function: var(--oxy-ease); }
-  .collapse.is-closing { animation-timing-function: var(--oxy-ease); }
 }
 @media (hover: hover) {
   .tree-file:hover:not(.selected),
@@ -216,14 +217,16 @@
 .ed-check[aria-checked="true"] { box-shadow: 0 0 10px color-mix(in srgb, var(--cb-mint) 40%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
   .manage-bar { animation: oxy-bar-up calc(var(--oxy-d) * 2.2) var(--oxy-spring) backwards; }
-  .manage-bar.is-closing { animation: ed-fade-out var(--oxy-d) var(--cb-ease-in) forwards; }
+  .manage-bar.is-closing { animation: oxy-bar-down var(--oxy-d) var(--cb-ease-in) forwards; }
   .ed-check:active { transform: scale(.88); }
   .ed-check[aria-checked="true"] svg { animation: oxy-tick calc(var(--oxy-d) * 2) var(--oxy-spring) backwards; }
 }
 
 /* Manage bar: glass, spring-press buttons, tool group and star popover pop in */
-@keyframes oxy-pop-in { from { opacity: 0; transform: scale(.85) translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes oxy-pop-out { to { opacity: 0; transform: scale(.9) translateY(4px); } }
+/* scale / translate, not transform: the star palette is centred with a transform */
+@keyframes oxy-pop-in { from { opacity: 0; scale: .85; translate: 0 6px; } }
+@keyframes oxy-pop-out { to { opacity: 0; scale: .9; translate: 0 4px; } }
+@keyframes oxy-bar-down { to { opacity: 0; transform: translateY(22px); } }
 .manage-bar {
   background: color-mix(in srgb, var(--cb-surface-1) 84%, transparent);
   backdrop-filter: blur(18px) saturate(160%);
@@ -301,7 +304,7 @@ html[data-reduce-motion="true"] :is(.empty-illustration-icon, .pdfViewer .page.l
 
 /* ── 11. Narrow-screen sidebar drawer: springs in over a blurred backdrop ── */
 @media (max-width: 880px) {
-  .sidebar-backdrop.open { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .sidebar-backdrop { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); } /* fades with the dim */
   .sidebar { box-shadow: var(--cb-sh3); }
   @media (prefers-reduced-motion: no-preference) {
     .sidebar.open { transition: transform calc(var(--oxy-d) * 1.15) var(--cb-ease), visibility 0s, padding-bottom var(--ed-dur, 200ms) var(--cb-ease); }

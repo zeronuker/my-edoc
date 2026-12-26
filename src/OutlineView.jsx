@@ -5,6 +5,7 @@
 // keyed by a stable path string ("0-2-1") so it survives re-fetching the
 // same outline on reopen.
 import { isExternalLink } from "./appHelpers.js";
+import Collapse from "./Collapse.jsx";
 
 function OutlineNode({ item, path, linkService, onNavigate, onOpenLink, expandedKeys, onToggle }) {
   const hasChildren = item.items?.length > 0;
@@ -40,7 +41,8 @@ function OutlineNode({ item, path, linkService, onNavigate, onOpenLink, expanded
           {item.title}
         </div>
       </div>
-      {hasChildren && isExpanded && (
+      {hasChildren && (
+        <Collapse open={isExpanded}>
         <div className="outline-children">
           {item.items.map((child, i) => (
             <OutlineNode
@@ -55,6 +57,7 @@ function OutlineNode({ item, path, linkService, onNavigate, onOpenLink, expanded
             />
           ))}
         </div>
+        </Collapse>
       )}
     </div>
   );
