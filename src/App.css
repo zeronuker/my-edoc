@@ -1626,16 +1626,17 @@ body:has(.modal-backdrop, .move-picker) {
 
 .sidebar-tabs {
   display: flex;
+  flex-wrap: wrap; /* larger text or a wider font: a second row rather than cut-off names */
   gap: 4px;
 }
 
 .sidebar-tab {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 5px 0;
+  padding: 5px 2px;
   background: var(--cb-surface-2);
   border: 1px solid var(--cb-line-2);
   border-radius: var(--cb-radius-sm);
@@ -2366,16 +2367,30 @@ body:has(.modal-backdrop, .move-picker) {
   gap: 8px;
   padding: 10px 12px;
   border-top: 1px solid var(--cb-line-2);
+  flex-wrap: wrap; /* a narrow phone: the buttons take their own row */
 }
 
 .move-picker-foot .cb-btn {
   flex: none;
+  margin-left: auto;
+}
+
+.move-picker-foot .cb-btn ~ .cb-btn {
+  margin-left: 0;
 }
 
 .move-picker-hint {
   flex: 1;
   font-size: calc(12px * var(--ed-fs, 1));
   color: var(--cb-ink-dim);
+}
+
+.move-picker-hint:empty {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .move-picker-hint { flex-basis: 100%; } /* the two buttons keep one row, under the hint */
 }
 
 .clash-compare {
@@ -2780,6 +2795,11 @@ html[data-kb] .modal-dialog .cf-l4 {
 .add-files-dialog {
   width: min(400px, calc(100vw - 48px));
   max-height: min(560px, calc(100vh - 48px));
+}
+
+/* Too tall for the screen: the window scrolls; only the folder tree gives up height. */
+.add-files-dialog .cf-l4 > :not(.add-dest-tree) {
+  flex-shrink: 0;
 }
 
 .add-files-label {
@@ -4056,3 +4076,41 @@ html[data-kb] .modal-dialog .cf-l4 {
   background: var(--cb-surface-2); border-radius: var(--cb-radius-sm); z-index: 6;
 }
 .mb-star .star-swatch { flex: 0 0 36px; }
+
+/* A phone on its side (short screens). */
+@media (max-height: 500px) {
+  /* Rotate: head, tools and foot left the page grid a strip; the sheet scrolls and the grid keeps its size. */
+  .move-picker .cf-l4:has(.rotate-grid) { overflow-y: auto; }
+  .move-picker .cf-l4:has(.rotate-grid) > * { flex-shrink: 0; }
+  .move-picker .rotate-grid { flex: none; height: 60vh; }
+  /* Toolbar menus stay on screen. */
+  .toolbar .dropdown-menu { max-height: calc(100dvh - 130px); overflow-y: auto; }
+}
+
+/* Toolbar menus open over the floating page pill. */
+.toolbar {
+  z-index: 3;
+}
+
+/* Title bar hidden: the mini logo joins the toolbar, which tightens up so the row doesn't break. */
+.toolbar:has(.ed-rowmark-slot.open) {
+  gap: 6px;
+}
+@media (min-width: 881px) and (max-width: 1400px) {
+  .toolbar:has(.ed-rowmark-slot.open) .search-bar input { width: 100px; }
+}
+
+/* Manage bar below desktop width: no spacer or divider, tighter buttons, so it stays compact. */
+@media (max-width: 899px) {
+  .manage-bar { justify-content: center; gap: 6px; padding: 6px 8px; }
+  .manage-bar .mb-spacer, .manage-bar .mb-div { display: none; }
+  .manage-bar .mb-btn { min-width: 0; padding: 5px 7px; }
+}
+@media (max-width: 420px) {
+  .manage-bar .mb-btn { padding: 4px 5px; font-size: calc(9px * var(--ed-fs, 1)); }
+}
+
+/* Nothing but the page while presenting, the Manage bar included. */
+.app.is-presenting .manage-slot {
+  display: none;
+}
